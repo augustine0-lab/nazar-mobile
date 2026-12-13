@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#5a4fd8" />
+    <title>Nazar — Нет связи / Байланыс жоқ</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f6f5fb; --surface: #ffffff; --fg: #1c1b33; --muted: #5e5b7a; --accent: #5a4fd8; --line: #e4e2f2; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #121120; --surface: #1b1a2d; --fg: #eceaf8; --muted: #aaa7c6; --accent: #a69dff; --line: #33304d; }
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; min-height: 100dvh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg); color: var(--fg);
+        display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      }
+      .card {
+        width: min(400px, 100%); background: var(--surface); border: 1px solid var(--line);
+        border-radius: 24px; padding: 26px 22px; text-align: center;
+        box-shadow: 0 18px 40px -20px rgb(30 20 80 / 0.28);
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+      }
+      .logo { width: 56px; height: 56px; }
+      h1 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+      p { margin: 0; font-size: 0.94rem; line-height: 1.48; color: var(--muted); }
+      .kk { font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 12px; width: 100%; }
+      .btn {
+        width: 100%; min-height: 48px; border: 0; border-radius: 14px; cursor: pointer;
+        background: linear-gradient(135deg, #7469f2, #5a4fd8); color: #fff;
+        font: inherit; font-weight: 600; font-size: 1rem; padding: 12px 18px;
+        box-shadow: 0 10px 22px -10px rgb(90 79 216 / 0.7);
+      }
+      .btn:active { transform: scale(0.98); }
+      .status { font-size: 0.84rem; color: var(--accent); min-height: 1.2em; font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7b6cf6" />
+            <stop offset="1" stop-color="#3fb6a8" />
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="16" fill="url(#g)" />
+        <path d="M4.5 16c3-5 7-7.5 11.5-7.5S24.5 11 27.5 16c-3 5-7 7.5-11.5 7.5S7.5 21 4.5 16Z" fill="#fff" />
+        <circle cx="16" cy="16" r="5" fill="#1c1b33" />
+        <circle cx="17.8" cy="14.2" r="1.6" fill="#fff" />
+      </svg>
+      <h1>Нет связи или сервер просыпается</h1>
+      <p>Для защиты данных детей Nazar не хранит страницы в памяти телефона. Если облачный сервер только запускается, подождите 10–15 секунд и нажмите «Повторить».</p>
+      <p class="kk"><strong>Байланыс жоқ немесе сервер қосылып жатыр.</strong> Балалардың деректерін қорғау үшін Nazar беттерді телефонда сақтамайды. 10–15 секунд күтіп, «Қайталау» түймесін басыңыз.</p>
+      <button class="btn" id="retry" type="button">Повторить / Қайталау</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </main>
+    <script>
+      (function () {
+        var target = "__CAPACITOR_SERVER_URL__";
+        var status = document.getElementById("status");
+        var btn = document.getElementById("retry");
+        var probing = false;
+        function go() {
+          status.textContent = "Подключаемся… / Қосылуда…";
+          if (target && target.indexOf("http") === 0) {
+            window.location.replace(target);
+          } else {
+            window.location.reload();
+          }
+        }
+        function probe() {
+          if (probing || !navigator.onLine || !target || target.indexOf("http") !== 0) return;
+          probing = true;
+          status.textContent = "Пробуем подключиться к серверу… / Серверге қосылуда…";
+          fetch(target.replace(/\/$/, "") + "/api/health", { mode: "no-cors", cache: "no-store" })
+            .then(function () { go(); })
+            .catch(function () {
+              probing = false;
+              status.textContent = "Ожидаем сервер… / Сервер күтілуде…";
+            });
+        }
+        btn.addEventListener("click", go);
+        window.addEventListener("online", probe);
+        if (navigator.onLine && target && target.indexOf("http") === 0) {
+          setTimeout(probe, 2500);
+          setInterval(probe, 4500);
+        }
+      })();
+    </script>
+  </body>
+</html>

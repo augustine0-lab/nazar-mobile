@@ -1,0 +1,15 @@
+node_modules/
+.next/
+data/
+backups/
+test-results/
+playwright-report/
+docs/screenshots/
+.git/
+*.tsbuildinfo
+.env*
+android/
+mobile-shell/
+firebase-public/
+firebase.json
+.firebaserc

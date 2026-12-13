@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#5a4fd8" />
+    <title>Nazar — Мобильное приложение</title>
+    <link rel="icon" href="/icon-192.png" />
+    <style>
+      :root {
+        --bg: #f6f5fb; --surface: #ffffff; --surface-2: #efedf9; --fg: #1c1b33; --muted: #5c5978;
+        --accent: #5a4fd8; --accent-2: #3fb6a8; --line: #e4e2f2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121120; --surface: #1b1a2d; --surface-2: #25233b; --fg: #eceaf8; --muted: #aba8c8;
+          --accent: #a69dff; --accent-2: #5fd0c0; --line: #33304d;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100dvh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: var(--fg); line-height: 1.5;
+        background:
+          radial-gradient(700px 500px at 0% -10%, rgb(123 108 246 / 0.22), transparent 60%),
+          radial-gradient(650px 520px at 100% 0%, rgb(63 182 168 / 0.20), transparent 60%),
+          var(--bg);
+        padding: max(20px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+      }
+      .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; }
+      .brand img { width: 38px; height: 38px; border-radius: 10px; }
+      .lang { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+      .lang button {
+        border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: 0.85rem;
+        padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      }
+      .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+      .hero {
+        border-radius: 26px; padding: 28px 24px; color: #fff;
+        background: radial-gradient(450px 320px at 15% 10%, #8f84ff 0, transparent 65%), linear-gradient(135deg, #5a4fd8, #3d74c9);
+        box-shadow: 0 22px 44px -22px rgb(40 30 120 / 0.45);
+        display: flex; flex-direction: column; gap: 14px;
+      }
+      .hero h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
+      .hero p { margin: 0; color: rgb(255 255 255 / 0.9); font-size: 1rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 12px 20px; border-radius: 14px; font-weight: 700; text-decoration: none;
+        font-size: 0.98rem; transition: transform 0.12s;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn.apk { background: #fff; color: #362e9e; box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.4); }
+      .btn.web { background: rgb(255 255 255 / 0.16); color: #fff; border: 1px solid rgb(255 255 255 / 0.35); }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .card h2 { margin: 0; font-size: 1.12rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+      .role { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; font-size: 0.92rem; }
+      .role b { display: block; margin-bottom: 2px; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; padding: 2px 6px; border-radius: 6px; background: var(--surface); }
+      .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
+      ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 0.94rem; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div class="brand">
+          <img src="/icon-192.png" alt="Nazar" />
+          <span>Nazar</span>
+        </div>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" id="btn-ru" aria-pressed="true">Рус</button>
+          <button type="button" id="btn-kk" aria-pressed="false">Қаз</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <h1 data-i18n="title">Команда вокруг ребёнка — теперь в мобильном приложении</h1>
+        <p data-i18n="lead">Платформа поддержки школьников с СДВГ: ученик, учитель, родитель, психолог и администратор работают по одному плану. Сервер развёрнут в Google Cloud Run, портал — в Firebase Hosting.</p>
+        <div class="actions">
+          <a class="btn apk" href="/nazar.apk" download="Nazar.apk" data-i18n="download">⬇ Скачать Android-приложение (APK)</a>
+          <a class="btn web" id="web-link" href="https://nazar-56770839962.europe-west1.run.app" target="_blank" rel="noopener" data-i18n="openWeb">Открыть веб-версию ↗</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="howTitle">Как установить на Android</h2>
+        <ol>
+          <li data-i18n="step1">Нажмите «Скачать Android-приложение (APK)» и дождитесь загрузки файла <code>Nazar.apk</code>.</li>
+          <li data-i18n="step2">Откройте файл и при запросе разрешите установку из браузера.</li>
+          <li data-i18n="step3">После запуска нажмите «Режим показа» — можно в одно касание переключаться между всеми 5 ролями.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="demoTitle">Демо-входы для проверки</h2>
+        <p class="muted" data-i18n="demoHint">Пароль взрослых: <code>demo1234</code>, PIN учеников: <code>123456</code>. Быстрый вход без пароля доступен на экране «Режим показа».</p>
+        <div class="grid">
+          <div class="role"><b data-i18n="rTeacher">Учитель</b><code>aigul</code></div>
+          <div class="role"><b data-i18n="rParent">Родитель</b><code>gulnar</code></div>
+          <div class="role"><b data-i18n="rPsych">Психолог</b><code>saule</code></div>
+          <div class="role"><b data-i18n="rStudent">Ученик</b><code>miras</code></div>
+          <div class="role"><b data-i18n="rAdmin">Администратор</b><code>admin</code></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const COPY = {
+        ru: {
+          title: "Команда вокруг ребёнка — теперь в мобильном приложении",
+          lead: "Платформа поддержки школьников с СДВГ: ученик, учитель, родитель, психолог и администратор работают по одному плану. Сервер развёрнут в Google Cloud Run, портал — в Firebase Hosting.",
+          download: "⬇ Скачать Android-приложение (APK)",
+          openWeb: "Открыть веб-версию ↗",
+          howTitle: "Как установить на Android",
+          step1: "Нажмите «Скачать Android-приложение (APK)» и дождитесь загрузки файла <code>Nazar.apk</code>.",
+          step2: "Откройте файл и при запросе разрешите установку из браузера.",
+          step3: "После запуска нажмите «Режим показа» — можно в одно касание переключаться между всеми 5 ролями.",
+          demoTitle: "Демо-входы для проверки",
+          demoHint: "Пароль взрослых: <code>demo1234</code>, PIN учеников: <code>123456</code>. Быстрый вход без пароля доступен на экране «Режим показа».",
+          rTeacher: "Учитель", rParent: "Родитель", rPsych: "Психолог", rStudent: "Ученик", rAdmin: "Администратор",
+        },
+        kk: {
+          title: "Баланың айналасындағы команда — енді мобильді қосымшада",
+          lead: "ЗТБГ (СДВГ) бар оқушыларды қолдау платформасы: оқушы, мұғалім, ата-ана, психолог және әкімші бір жоспар бойынша жұмыс істейді. Сервер Google Cloud Run-да, портал Firebase Hosting-те орналасқан.",
+          download: "⬇ Android қосымшасын жүктеу (APK)",
+          openWeb: "Веб-нұсқаны ашу ↗",
+          howTitle: "Android-қа қалай орнатуға болады",
+          step1: "«Android қосымшасын жүктеу (APK)» түймесін басып, <code>Nazar.apk</code> файлының жүктелуін күтіңіз.",
+          step2: "Файлды ашып, сұраған кезде браузерден орнатуға рұқсат беріңіз.",
+          step3: "Іске қосқан соң «Көрсету режимі» түймесін басыңыз — барлық 5 рөлге бір түртумен өтуге болады.",
+          demoTitle: "Тексеруге арналған демо-кірулер",
+          demoHint: "Ересектер құпиясөзі: <code>demo1234</code>, оқушылар PIN-коды: <code>123456</code>. Құпиясөзсіз жылдам кіру «Көрсету режимі» экранында қолжетімді.",
+          rTeacher: "Мұғалім", rParent: "Ата-ана", rPsych: "Психолог", rStudent: "Оқушы", rAdmin: "Әкімші",
+        },
+      };
+      const HTML_KEYS = new Set(["step1", "demoHint"]);
+      function setLang(lang) {
+        document.documentElement.lang = lang;
+        document.getElementById("btn-ru").setAttribute("aria-pressed", String(lang === "ru"));
+        document.getElementById("btn-kk").setAttribute("aria-pressed", String(lang === "kk"));
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (!COPY[lang][k]) return;
+          if (HTML_KEYS.has(k)) el.innerHTML = COPY[lang][k];
+          else el.textContent = COPY[lang][k];
+        });
+      }
+      document.getElementById("btn-ru").onclick = () => setLang("ru");
+      document.getElementById("btn-kk").onclick = () => setLang("kk");
+      if ((navigator.language || "").toLowerCase().startsWith("kk")) setLang("kk");
+    </script>
+  </body>
+</html>

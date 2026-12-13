@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nazar</string>
+    <string name="title_activity_main">Nazar</string>
+    <string name="package_name">kz.nazar.app</string>
+    <string name="custom_url_scheme">kz.nazar.app</string>
+</resources>
