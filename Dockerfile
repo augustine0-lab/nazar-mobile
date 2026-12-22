@@ -1,6 +1,6 @@
 # Nazar in one container: Next.js server plus a SQLite file on a mounted volume.
 #   docker build -t nazar .
-#   docker run -p 3000:3000 -v nazar-data:/app/data -e DEMO_SEED=on -e DEMO_MODE=on nazar
+#   docker run -p 3000:8080 -v nazar-data:/app/data -e DEMO_SEED=on -e DEMO_MODE=on nazar
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 # better-sqlite3 is compiled when no ready binary fits the platform.
