@@ -84,7 +84,7 @@ export default async function AdminPage() {
       </section>
 
       <div className="grid2">
-        <section className="card">
+        <section className="card" id="people">
           <h2>{t("ad.newAdult")}</h2>
           <ActionForm action={createUserAction} className="stack">
             <label>{t("ad.name")}<input name="name" required /></label>
@@ -113,7 +113,7 @@ export default async function AdminPage() {
           </ActionForm>
         </section>
 
-        <section className="card">
+        <section className="card" id="link">
           <h2>{t("ad.link")}</h2>
           <ActionForm action={linkAction} className="stack">
             <label>{t("ad.student")}<select name="studentId">{kids.map(({ student }) => <option key={student.id} value={student.id}>{student.displayName}</option>)}</select></label>
@@ -144,7 +144,7 @@ export default async function AdminPage() {
         </section>
       </div>
 
-      <section className="card">
+      <section className="card" id="move">
         <h2>{t("ad.move")}</h2>
         <p className="muted small">{t("ad.moveHint")}</p>
         <ActionForm action={moveStudentAction} className="form-grid">
@@ -154,7 +154,7 @@ export default async function AdminPage() {
         </ActionForm>
       </section>
 
-      <section className="card">
+      <section className="card" id="reset">
         <h2>{t("ad.reset")}</h2>
         <ActionForm action={resetPasswordAction} className="form-grid">
           <label>{t("ad.user")}

@@ -11,14 +11,15 @@ export const DEMO_PASSWORD = "demo1234";
 export const DEMO_PIN = "123456";
 
 // Demo texts are stored as "@<key>" and translated on screen (see src/lib/i18n/messages/demo.ts).
+// Evidence as the sources state it: Moore (2018) does not look at praise, instructions or parts of a task one by one.
 const TECHNIQUES: (typeof s.techniques.$inferInsert)[] = [
   { title: "@demo.tech.card.title", body: "@demo.tech.card.body", evidence: "STRONG", source: "@demo.src.pyle", classSupport: null },
-  { title: "@demo.tech.praise.title", body: "@demo.tech.praise.body", evidence: "STRONG", source: "@demo.src.moore", classSupport: "praise" },
-  { title: "@demo.tech.instr.title", body: "@demo.tech.instr.body", evidence: "MODERATE", source: "@demo.src.moore", classSupport: "twoWays" },
-  { title: "@demo.tech.chunk.title", body: "@demo.tech.chunk.body", evidence: "MODERATE", source: "@demo.src.moore", classSupport: "chunks" },
-  { title: "@demo.tech.self.title", body: "@demo.tech.self.body", evidence: "MODERATE", source: "@demo.src.single", classSupport: "checklist" },
-  { title: "@demo.tech.move.title", body: "@demo.tech.move.body", evidence: "PRACTICE", source: "@demo.src.practice", classSupport: "move" },
-  { title: "@demo.tech.seat.title", body: "@demo.tech.seat.body", evidence: "PRACTICE", source: "@demo.src.practice", classSupport: "space" },
+  { title: "@demo.tech.praise.title", body: "@demo.tech.praise.body", evidence: "MODERATE", source: "@demo.src.praise", classSupport: "praise" },
+  { title: "@demo.tech.instr.title", body: "@demo.tech.instr.body", evidence: "PRACTICE", source: "@demo.src.nice", classSupport: "twoWays" },
+  { title: "@demo.tech.chunk.title", body: "@demo.tech.chunk.body", evidence: "PRACTICE", source: "@demo.src.nice", classSupport: "chunks" },
+  { title: "@demo.tech.self.title", body: "@demo.tech.self.body", evidence: "MODERATE", source: "@demo.src.gaastra", classSupport: "checklist" },
+  { title: "@demo.tech.move.title", body: "@demo.tech.move.body", evidence: "PRACTICE", source: "@demo.src.nice", classSupport: "move" },
+  { title: "@demo.tech.seat.title", body: "@demo.tech.seat.body", evidence: "PRACTICE", source: "@demo.src.seat", classSupport: "space" },
   { title: "@demo.tech.visual.title", body: "@demo.tech.visual.body", evidence: "PRACTICE", source: "@demo.src.udl", classSupport: "board" },
 ];
 

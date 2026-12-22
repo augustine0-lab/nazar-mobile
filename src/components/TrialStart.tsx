@@ -3,14 +3,14 @@ import { startTrialAction } from "@/app/actions";
 import * as D from "@/lib/domain";
 import { getT } from "@/lib/i18n/server";
 
-/** The psychologist picks one technique, the goal to watch and how long to try it. */
-export async function TrialStart({ studentId, techniques, goals }: { studentId: string; techniques: { id: string; title: string }[]; goals: { lineageId: string; text: string }[] }) {
+/** The psychologist picks one technique, the goal to watch and how long to try it. `chosen` comes from «Приёмы». */
+export async function TrialStart({ studentId, techniques, goals, chosen }: { studentId: string; techniques: { id: string; title: string }[]; goals: { lineageId: string; text: string }[]; chosen?: string }) {
   const { t, L } = await getT();
   return (
     <ActionForm action={startTrialAction} className="stack">
       <input type="hidden" name="studentId" value={studentId} />
       <label>{t("tr.technique")}
-        <select name="techniqueId" required>{techniques.map((tq) => <option key={tq.id} value={tq.id}>{L(tq.title)}</option>)}</select>
+        <select name="techniqueId" required defaultValue={techniques.some((x) => x.id === chosen) ? chosen : undefined}>{techniques.map((tq) => <option key={tq.id} value={tq.id}>{L(tq.title)}</option>)}</select>
       </label>
       <label>{t("tr.goal")}
         <select name="lineageId" defaultValue="">
