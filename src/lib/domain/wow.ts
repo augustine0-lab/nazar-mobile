@@ -2,6 +2,8 @@
 // «Моя четверть в сторис» and «Карта трудных минут». Pure rules only: the microphone, the camera and the
 // database are handled by the components and services that call these.
 
+import { isExcused } from "./index";
+
 /* ---------- the microphone ---------- */
 
 /** Loudness of one frame of samples (-1..1): the root mean square, 0..1. */
@@ -260,10 +262,10 @@ export function longestStreak(days: readonly { ratio: number | null }[], thresho
 }
 
 /** The weekday (1 = Monday … 5) with the best share of YES, among weekdays with at least `min` rated marks. */
-export function bestWeekday(marks: readonly { date: string; value: string }[], weekdayOf: (d: string) => number, min = 6): number | null {
+export function bestWeekday(marks: readonly { date: string; value: string; supportGiven?: boolean | null }[], weekdayOf: (d: string) => number, min = 6): number | null {
   const by = new Map<number, { yes: number; rated: number }>();
   for (const m of marks) {
-    if (m.value !== "YES" && m.value !== "NO") continue;
+    if ((m.value !== "YES" && m.value !== "NO") || isExcused(m)) continue;
     const w = weekdayOf(m.date);
     const x = by.get(w) ?? { yes: 0, rated: 0 };
     x.rated++;
@@ -353,7 +355,7 @@ export interface HardCell {
  * YES + NO, every goal of the lesson together). `keep` narrows it to some dates (short sleep, a bad morning).
  */
 export function hardGrid(
-  marks: readonly { date: string; lessonNo: number; value: string }[],
+  marks: readonly { date: string; lessonNo: number; value: string; supportGiven?: boolean | null }[],
   weekdayOf: (d: string) => number,
   keep: (date: string) => boolean = () => true,
 ): { lessons: number; cells: HardCell[] } {
@@ -363,7 +365,7 @@ export function hardGrid(
   for (let day = 1; day <= 5; day++)
     for (let lesson = 1; lesson <= lessons; lesson++) cells.push({ day, lesson, no: 0, rated: 0, dates: [] });
   for (const m of school) {
-    if (m.value !== "YES" && m.value !== "NO") continue;
+    if ((m.value !== "YES" && m.value !== "NO") || isExcused(m)) continue;
     const day = weekdayOf(m.date);
     if (day > 5 || !keep(m.date)) continue;
     const c = cells[(day - 1) * lessons + (m.lessonNo - 1)];

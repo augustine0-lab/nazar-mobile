@@ -18,7 +18,7 @@ async function login(page: Page, login: string, password = "demo1234") {
 }
 
 async function firstHomework(page: Page) {
-  await page.goto("/student");
+  await page.goto("/student?more=1");
   await page.locator("a.list-link[href^='/student/homework/']").first().click();
   await page.waitForURL(/\/student\/homework\//);
 }
@@ -111,6 +111,7 @@ test("«Инструкция, которая не улетает» and «Све�
 test("«Моя четверть в сторис»: the child watches, picks a goal, and the mother is told", async ({ browser }) => {
   const child = await browser.newPage();
   await login(child, "miras", "123456");
+  await child.goto("/student?more=1");
   await child.getByRole("link", { name: /Моя четверть в сторис/ }).click();
   await expect(child.getByText("Мирас, это твоя четверть!")).toBeVisible();
   await child.getByRole("button", { name: "Дальше" }).click();

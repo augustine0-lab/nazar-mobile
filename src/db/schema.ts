@@ -126,6 +126,10 @@ export const goals = sqliteTable("goals", {
 export const MARK_VALUES = ["YES", "NO", "NA"] as const;
 export type MarkValue = (typeof MARK_VALUES)[number];
 
+/** What in the lesson got in the way. All of them describe the lesson, none describes the child. */
+export const BARRIERS = ["noise", "longTask", "longSit", "switch", "unclear"] as const;
+export type Barrier = (typeof BARRIERS)[number];
+
 export const marks = sqliteTable(
   "marks",
   {
@@ -136,6 +140,9 @@ export const marks = sqliteTable(
     // 1..N for school lessons, 0 for home goals
     lessonNo: integer("lesson_no").notNull(),
     value: text("value", { enum: MARK_VALUES }).notNull(),
+    // Asked only after a NO at school: did the child get the support from the plan, and what got in the way of the lesson.
+    supportGiven: integer("support_given", { mode: "boolean" }),
+    barrier: text("barrier", { enum: BARRIERS }),
     authorId: text("author_id").notNull().references(() => users.id),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
   },
@@ -527,6 +534,35 @@ export const classBoards = sqliteTable("class_boards", {
   updatedById: text("updated_by_id").notNull().references(() => users.id),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/* ---------- support shelf: any pupil takes a support, without a login and without a name ---------- */
+
+export const shelves = sqliteTable(
+  "shelves",
+  {
+    id: id(),
+    classId: text("class_id").notNull().references(() => classGroups.id, { onDelete: "cascade" }),
+    // Short number for the QR code and for typing by hand.
+    code: text("code").notNull(),
+    // How many people are in the room today, so that "a third of the class" is known.
+    people: integer("people").notNull(),
+    createdById: text("created_by_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [uniqueIndex("shelves_code_idx").on(t.code), uniqueIndex("shelves_class_idx").on(t.classId)],
+);
+
+export const shelfPicks = sqliteTable(
+  "shelf_picks",
+  {
+    shelfId: text("shelf_id").notNull().references(() => shelves.id, { onDelete: "cascade" }),
+    // A random number of the browser for this shelf only: it stops double counting and says nothing about who it is.
+    device: text("device").notNull(),
+    support: text("support").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.shelfId, t.device, t.support] })],
+);
 
 /* ---------- living text: a reading in short chapters with pictures, for the whole class ---------- */
 

@@ -7,6 +7,7 @@ import { setScheduleDoneAction } from "@/app/actions";
 import { SCHEDULE_EMOJI } from "@/lib/icons";
 import { scheduleProgress } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n/client";
+import { useDoneSet } from "@/components/inclusion/useDoneSet";
 import { triggerHaptic } from "@/lib/native-bridge";
 import type { ScheduleIcon } from "@/db/schema";
 
@@ -20,7 +21,7 @@ export interface ScheduleEntry {
 /** Today's pictogram schedule. The child taps an item when it is done; adults only look. */
 export function ScheduleList({ items, doneIds, interactive }: { items: ScheduleEntry[]; doneIds: string[]; interactive: boolean }) {
   const { t, L } = useI18n();
-  const [done, setDone] = useState(() => new Set(doneIds));
+  const [done, setDone] = useDoneSet(doneIds);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
   const progress = scheduleProgress(items, done);

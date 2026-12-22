@@ -226,7 +226,7 @@ export async function teacherClasses(db: DB, actor: Actor) {
   return db.query.classGroups.findMany({ where: eq(classGroups.teacherId, actor.id), orderBy: asc(classGroups.name) });
 }
 
-async function assertClassTeacher(db: DB, actor: Actor, classId: string) {
+export async function assertClassTeacher(db: DB, actor: Actor, classId: string) {
   const c = await db.query.classGroups.findFirst({ where: and(eq(classGroups.id, classId), eq(classGroups.teacherId, actor.id)) });
   if (actor.role !== "TEACHER" || !c) throw new AccessDenied();
   return c;

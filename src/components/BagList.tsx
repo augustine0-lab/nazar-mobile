@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useState, useTransition } from "react";
 import { setBagDoneAction } from "@/app/actions";
 import { useI18n } from "@/lib/i18n/client";
+import { useDoneSet } from "@/components/inclusion/useDoneSet";
 import { triggerHaptic } from "@/lib/native-bridge";
 import { scanThingOf } from "@/lib/domain/scan";
 import { BagScanner } from "./bag/BagScanner";
@@ -21,7 +22,7 @@ export interface BagEntry {
  */
 export function BagList({ items, doneIds, interactive }: { items: BagEntry[]; doneIds: string[]; interactive: boolean }) {
   const { t, L } = useI18n();
-  const [done, setDone] = useState(() => new Set(doneIds));
+  const [done, setDone] = useDoneSet(doneIds);
   const [error, setError] = useState<string | null>(null);
   const [scanned, setScanned] = useState<Set<string>>(() => new Set());
   const [, start] = useTransition();

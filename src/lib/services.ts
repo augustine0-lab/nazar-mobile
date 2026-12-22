@@ -37,6 +37,7 @@ import {
   trials,
   passports,
   users,
+  type Barrier,
   type MarkValue,
   type Role,
 } from "@/db/schema";
@@ -283,10 +284,31 @@ export async function setMark(
   } else {
     db.insert(marks)
       .values({ studentId, goalId, date, lessonNo, value, authorId: actor.id })
-      .onConflictDoUpdate({ target: [marks.studentId, marks.date, marks.lessonNo, marks.goalId], set: { value, authorId: actor.id, updatedAt: new Date() } })
+      .onConflictDoUpdate({ target: [marks.studentId, marks.date, marks.lessonNo, marks.goalId], set: { value, authorId: actor.id, updatedAt: new Date(), ...(value === "NO" ? {} : { supportGiven: null, barrier: null }) } })
       .run();
   }
   audit(db, actor, "mark.set", studentId, { goalId, date, lessonNo, value });
+}
+
+/**
+ * After a NO at school the teacher may say whether the child got the support from the plan and what got in the way.
+ * Both answers are optional. Without the support the NO is not counted against the child (D.isExcused).
+ */
+export async function explainMark(
+  db: DB,
+  actor: Actor,
+  input: { studentId: string; goalId: string; date: string; lessonNo: number; supportGiven?: boolean | null; barrier?: Barrier | null },
+) {
+  const { studentId, goalId, date, lessonNo, supportGiven, barrier } = input;
+  await assertCan(db, actor, "MARK", studentId);
+  if (!D.canEditMarksFor(date, today())) throw userError("err.marksWindow");
+  const where = and(eq(marks.studentId, studentId), eq(marks.date, date), eq(marks.lessonNo, lessonNo), eq(marks.goalId, goalId));
+  const mark = await db.query.marks.findFirst({ where });
+  if (!mark || mark.value !== "NO" || lessonNo < 1) throw userError("err.explainNo");
+  const set = { ...(supportGiven === undefined ? {} : { supportGiven }), ...(barrier === undefined ? {} : { barrier }) };
+  if (!Object.keys(set).length) return;
+  db.update(marks).set({ ...set, updatedAt: new Date() }).where(where).run();
+  audit(db, actor, "mark.explain", studentId, { goalId, date, lessonNo, ...set });
 }
 
 export async function saveDayNote(db: DB, actor: Actor, input: { studentId: string; date: string; text: string; close: boolean }) {

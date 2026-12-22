@@ -190,6 +190,15 @@ export function seed(db: DB, todayDate = D.isoDate(new Date())) {
   );
   fill(aliya, anyaV1.goalIds, [0.35, 0.5], 0.06);
 
+  // The honest card: the teacher explained some of Miras's last «нет». Long instructions come up most often,
+  // and twice there was no time to give the support, so those two do not count against him.
+  const why: s.Barrier[] = ["longTask", "longSit", "longTask", "noise", "longTask", "switch", "longTask"];
+  const lastNo = db.select().from(s.marks).all()
+    .filter((m) => m.studentId === miras && m.value === "NO" && m.lessonNo > 0 && m.date < demoDay)
+    .sort((a, b) => (a.date === b.date ? a.lessonNo - b.lessonNo : a.date < b.date ? -1 : 1))
+    .slice(-why.length);
+  lastNo.forEach((m, i) => db.update(s.marks).set({ barrier: why[i], supportGiven: i !== 2 && i !== 4 }).where(eq(s.marks.id, m.id)).run());
+
   db.insert(s.dayNotes).values({
     studentId: miras,
     date: D.previousSchoolDay(demoDay),
@@ -487,7 +496,8 @@ function seedExtras({ db, todayDate, demoDay, rand, ids }: {
   for (const [studentId, base] of [[miras, 2.6], [aliya, 3.4]] as const) {
     for (let back = 6; back >= 0; back--) {
       const date = D.addDays(demoDay, -back);
-      if (!D.isSchoolDay(date)) continue;
+      // Today's mood is still to be noted: the pupil's first screen asks for it in the morning.
+      if (!D.isSchoolDay(date) || date === todayDate) continue;
       for (const slot of s.MOOD_SLOTS) {
         const mood = Math.max(1, Math.min(5, Math.round(base + (6 - back) * 0.12 + (rand() - 0.5) * 2 - (slot === "AFTER_SCHOOL" ? 0.3 : 0))));
         db.insert(s.moodChecks).values({ studentId, date, slot, mood }).run();

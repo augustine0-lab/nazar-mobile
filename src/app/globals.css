@@ -820,3 +820,72 @@ html[data-calm="1"] .rc-bars span.now::after { transform: scaleX(0.5); }
 .hm-pick h3, .hm-pick p { margin: 0 0 6px; }
 .hm-pick ul { margin: 0; padding-left: 18px; }
 @media (max-width: 640px) { .hm-cell { width: 48px; height: 46px; } }
+
+/* the honest card: two questions about the lesson after a «нет» */
+.goal-row .why { grid-column: 1 / -1; }
+.why { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--r-sm); background: var(--surface-2); }
+.why .chip { min-height: 44px; padding: 8px 14px; }
+.why .chip[aria-pressed="true"], .now-parts .chip[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.why-next { align-self: flex-start; }
+.br-top { font-weight: 600; font-size: 1.1rem; }
+.br-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.br-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; font-size: 1rem; }
+.br-list li > span:first-child { font-size: 1.6rem; line-height: 1; }
+
+/* the support shelf */
+.shelf-door { display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.shelf-qr { background: #fff; border-radius: var(--r-sm); padding: 8px; }
+.shelf-qr svg { display: block; width: 100%; height: auto; }
+.shelf-code { font-size: 1.8rem; letter-spacing: 0.08em; white-space: nowrap; }
+@media (max-width: 560px) { .shelf-door { grid-template-columns: 1fr; } .shelf-qr { max-width: 260px; } }
+.shelf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.shelf-grid li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; text-align: center; border-radius: var(--r-sm); background: var(--surface-2); }
+.shelf-grid .pic { font-size: 2.4rem; line-height: 1; }
+.shelf-grid b { font-size: 1.5rem; }
+.shelf-grid .for-all { background: var(--star-soft); box-shadow: 0 0 0 2px var(--star-fill); }
+.shelf-alert { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--star-soft); }
+.shelf-alert b { font-size: 1.25rem; }
+.shelf-page { max-width: 560px; min-height: 100vh; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px; display: flex; flex-direction: column; gap: 14px; }
+.shelf-picks { display: flex; flex-direction: column; gap: 10px; }
+.shelf-picks button { font: inherit; color: var(--fg); display: flex; align-items: center; gap: 16px; padding: 14px 18px; min-height: 76px; text-align: left; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.shelf-picks button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.shelf-picks .pic { font-size: 2.4rem; line-height: 1; }
+.shelf-picks b { font-size: 1.2rem; }
+.shelf-help .pic { font-size: 4rem; line-height: 1; }
+.shelf-help .step { font: inherit; color: var(--fg); text-align: left; width: 100%; cursor: pointer; background: var(--surface); }
+.shelf-help .step.current { background: var(--accent-soft); font-weight: 600; }
+.shelf-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shelf-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 220px; padding: 20px; text-align: center; border: 2px dashed var(--line); border-radius: var(--r-sm); background: var(--surface); break-inside: avoid; }
+.shelf-card .pic { font-size: 4rem; line-height: 1; }
+.shelf-card b { font-size: 1.5rem; }
+
+/* the lesson crash test */
+.crash-line { display: flex; flex-direction: column; gap: 6px; }
+.crash-stages, .crash-mins { display: flex; gap: 2px; }
+.crash-stages > span { min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 8px; background: var(--accent-soft); font-size: 0.85rem; }
+.crash-stages > .move { background: color-mix(in srgb, var(--accent-2) 24%, var(--surface)); }
+.crash-mins i { flex: 1 1 0; min-width: 0; height: 30px; border-radius: 3px; background: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); transition: background 0.4s; }
+.crash-mins i[data-load="1"] { background: color-mix(in srgb, var(--bad) 60%, var(--surface)); }
+.crash-mins i[data-load="2"] { background: var(--bad); }
+.crash-scale { display: flex; justify-content: space-between; }
+.crash-list { list-style: none; margin: 0; padding: 0; }
+.crash-list li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.crash-when { font-weight: 600; color: var(--bad); }
+@media (max-width: 560px) { .crash-list li { grid-template-columns: 1fr; gap: 6px; } .crash-list .btn { justify-self: start; } }
+.crash-rows { display: flex; flex-direction: column; gap: 10px; }
+.crash-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); min-width: 0; }
+.crash-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.crash-row label.grow { flex: 1 1 200px; }
+.crash-row label.check { flex-direction: row; align-items: center; min-height: 44px; }
+.crash-row input[type="number"] { width: 84px; }
+
+/* «Один экран, одно дело» */
+.now-card { align-items: center; text-align: center; gap: 14px; padding: 28px 20px; }
+.now-card > .pic { font-size: 5.5rem; line-height: 1; }
+.now-card > .stack { width: 100%; }
+.now-title { font-size: 1.6rem; line-height: 1.25; text-wrap: balance; }
+.now-go { min-width: min(280px, 100%); min-height: 60px; font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; }
+.now-parts { justify-content: center; }
+.now-more > summary { list-style: none; display: flex; width: fit-content; margin: 0 auto; }
+.now-more > summary::-webkit-details-marker { display: none; }
+.now-more[open] > summary { margin-bottom: 14px; }
