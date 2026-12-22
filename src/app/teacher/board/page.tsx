@@ -1,3 +1,4 @@
+import { I } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { ActionForm } from "@/components/ActionForm";
@@ -40,6 +41,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
                 <textarea name="text" rows={8} defaultValue={D.boardStepsToText(steps)} placeholder={t("board.placeholder")} />
                 <button className="btn primary" type="submit">{t("board.save")}</button>
               </ActionForm>
+              <p><Link href={`/teacher/crash-test?class=${cls.id}`}><I name="crash" /> {t("crash.open")}</Link></p>
             </details>
           </section>
         </>

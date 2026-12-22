@@ -18,6 +18,7 @@ async function mirasCard(teacher: Page) {
 
 test("the dice picks a first step and promises only two minutes", async ({ browser }) => {
   const kid = await open(browser, "miras", "123456");
+  await kid.goto("/student?more=1");
   await kid.getByRole("button", { name: "Не знаю, с чего начать" }).click();
   await expect(kid.getByText("Кубик выбрал")).toBeVisible();
   await kid.getByRole("link", { name: "Начать" }).click();
@@ -27,6 +28,7 @@ test("the dice picks a first step and promises only two minutes", async ({ brows
 
 test("a child offers a deal, the parent who set the task counters, the child agrees", async ({ browser }) => {
   const kid = await open(browser, "miras", "123456");
+  await kid.goto("/student?more=1");
   await kid.getByRole("link", { name: /Упражнение 87/ }).click();
   await kid.getByText("Предложить свой вариант").click();
   await kid.getByLabel(/нарисую схему или комикс/).check();
@@ -62,6 +64,7 @@ test("the teacher sees the evening over the norm and moves the child to another 
 
 test("the child starts the sound experiment and the parent sees the result", async ({ browser }) => {
   const kid = await open(browser, "miras", "123456");
+  await kid.goto("/student?more=1");
   await kid.getByRole("link", { name: /Упражнение 87/ }).click();
   await expect(kid.getByText("Похоже, со звуком тебе легче держаться за дело.")).toBeVisible();
   await kid.getByRole("button", { name: "Включить" }).click();

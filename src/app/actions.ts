@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
+import { BARRIERS } from "@/db/schema";
 import { AccessDenied, type Actor } from "@/lib/access";
 import { authenticate } from "@/lib/authenticate";
 import { endSession, requireUser, startSession, HOME_BY_ROLE } from "@/lib/session";
@@ -17,13 +18,14 @@ import * as Q from "@/lib/room-services";
 import * as X from "@/lib/flex-services";
 import * as AI from "@/lib/ai-services";
 import * as W from "@/lib/wow-services";
+import * as I from "@/lib/inclusion-services";
 import { roomHub } from "@/lib/room/hub";
 import { flushOutbox } from "@/lib/mailer";
 import { demoEnabled } from "@/lib/demo-mode";
 import { resetDemo } from "@/db/seed";
 import { LANG_COOKIE, LOCALE, isLang, msgText, type MsgKey, type Params } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
-import { APP_TZ, formatDate, freeRoomAllowed, PASSPORT_FIELDS, SCALE_ITEM_COUNT } from "@/lib/domain";
+import { APP_TZ, formatDate, freeRoomAllowed, PASSPORT_FIELDS, SCALE_ITEM_COUNT, SHELF_HOURS } from "@/lib/domain";
 
 export type ActionState = { ok?: string; error?: string } | null;
 
@@ -110,6 +112,15 @@ const markSchema = z.object({
 
 export async function setMarkAction(input: z.infer<typeof markSchema>): Promise<ActionState> {
   return run((a) => S.setMark(getDb(), a, markSchema.parse(input)), "flash.markSaved", undefined, false);
+}
+
+const explainSchema = markSchema.omit({ value: true }).extend({
+  supportGiven: z.boolean().nullable().optional(),
+  barrier: z.enum(BARRIERS).nullable().optional(),
+});
+
+export async function explainMarkAction(input: z.infer<typeof explainSchema>): Promise<ActionState> {
+  return run((a) => S.explainMark(getDb(), a, explainSchema.parse(input)), null, undefined, false);
 }
 
 export async function saveNoteAction(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -487,6 +498,32 @@ export async function setClassSupportAction(classId: string, support: string, on
 
 export async function saveBoardAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return run((a) => C.saveBoard(getDb(), a, { classId: str(fd, "classId"), text: str(fd, "text") }), "flash.boardSaved");
+}
+
+/* ---------- support shelf ---------- */
+
+export async function openShelfAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.openShelf(getDb(), a, { classId: str(fd, "classId"), people: Number(str(fd, "people")) }), "flash.shelfOpen");
+}
+
+export async function clearShelfAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.clearShelf(getDb(), a, str(fd, "classId")), "flash.shelfCleared");
+}
+
+export async function closeShelfAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.closeShelf(getDb(), a, str(fd, "classId")), "flash.shelfClosed");
+}
+
+const SHELF_COOKIE = "nazar_shelf";
+
+/** Public on purpose: a pupil takes a support without a login. Only a random number of the browser is kept. */
+export async function takeSupportAction(code: string, support: string): Promise<{ ok: boolean }> {
+  const jar = await cookies();
+  const known = jar.get(SHELF_COOKIE)?.value;
+  const device = known && /^[0-9a-f-]{36}$/.test(known) ? known : crypto.randomUUID();
+  const ok = await I.takeSupport(getDb(), { code, support, device });
+  if (ok && device !== known) jar.set(SHELF_COOKIE, device, { httpOnly: true, sameSite: "lax", path: "/", maxAge: SHELF_HOURS * 3600 });
+  return { ok };
 }
 
 /* ---------- living text ---------- */

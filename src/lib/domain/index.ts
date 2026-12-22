@@ -100,7 +100,14 @@ export interface MarkLike {
   goalId: string;
   value: MarkValue;
   date?: string;
+  supportGiven?: boolean | null;
 }
+
+/**
+ * A NO on a lesson where the child did not get the support from the plan. It says something about the lesson,
+ * not about the child, so it is left out of the child's results, like «—».
+ */
+export const isExcused = (m: { value: string; supportGiven?: boolean | null }) => m.value === "NO" && m.supportGiven === false;
 
 export interface Tally {
   yes: number;
@@ -116,7 +123,7 @@ export function tally(marks: MarkLike[]): Tally {
     na = 0;
   for (const m of marks) {
     if (m.value === "YES") yes++;
-    else if (m.value === "NO") no++;
+    else if (m.value === "NO" && !isExcused(m)) no++;
     else na++;
   }
   const rated = yes + no;
@@ -254,3 +261,4 @@ export * from "./gaze";
 export * from "./scan";
 export * from "./voice";
 export * from "./wow";
+export * from "./inclusion";

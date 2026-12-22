@@ -310,7 +310,10 @@ export async function exportStudentData(db: DB, actor: Actor, studentId: string)
     student: { name: student.displayName, birthYear: student.birthYear, class: cls.name, school: school.name },
     consents: await db.query.consents.findMany({ where: eq(consents.studentId, studentId) }),
     plans: await S.plansOf(db, studentId),
-    marks: await db.query.marks.findMany({ where: eq(marks.studentId, studentId), orderBy: asc(marks.date) }),
+    // Why a NO was not counted is the teacher's note about the lesson; the family gets the result: counted or not.
+    marks: (await db.query.marks.findMany({ where: eq(marks.studentId, studentId), orderBy: asc(marks.date) })).map(
+      ({ supportGiven, barrier: _barrier, ...m }) => ({ ...m, counted: !D.isExcused({ value: m.value, supportGiven }) }),
+    ),
     dayNotes: await db.select({ date: dayNotes.date, text: dayNotes.text, author: users.name }).from(dayNotes).innerJoin(users, eq(users.id, dayNotes.authorId)).where(eq(dayNotes.studentId, studentId)),
     selfChecks: await db.query.selfChecks.findMany({ where: eq(selfChecks.studentId, studentId) }),
     rewards: await db.query.rewards.findMany({ where: eq(rewards.studentId, studentId) }),

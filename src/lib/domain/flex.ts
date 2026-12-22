@@ -256,7 +256,7 @@ export interface SeatPeriod {
 }
 
 /** Each stretch of time on one seat with the share of lessons where the goals were met. */
-export function seatPeriods(seats: { row: number; col: number; fromDate: string }[], marks: Required<MarkLike>[], today: string): SeatPeriod[] {
+export function seatPeriods(seats: { row: number; col: number; fromDate: string }[], marks: (MarkLike & { date: string })[], today: string): SeatPeriod[] {
   const sorted = [...seats].sort((a, b) => a.fromDate.localeCompare(b.fromDate));
   return sorted.map((s, i) => {
     const next = sorted[i + 1]?.fromDate;

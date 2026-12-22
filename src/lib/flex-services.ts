@@ -218,7 +218,7 @@ export async function seatReport(db: DB, actor: Actor, studentId: string) {
   ]);
   const from = seats[0]?.fromDate ?? S.today();
   const rows = await db.query.marks.findMany({ where: and(eq(marks.studentId, studentId), gte(marks.date, from)) });
-  const school = rows.filter((m) => m.lessonNo > 0).map((m) => ({ goalId: m.goalId, value: m.value, date: m.date }));
+  const school = rows.filter((m) => m.lessonNo > 0).map((m) => ({ goalId: m.goalId, value: m.value, date: m.date, supportGiven: m.supportGiven }));
   const periods = D.seatPeriods(seats, school, S.today());
   return { layout, periods, verdict: D.seatVerdict(periods), current: periods.at(-1) ?? null };
 }

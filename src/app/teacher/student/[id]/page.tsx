@@ -17,6 +17,8 @@ import { TrialCard } from "@/components/TrialCard";
 import * as C from "@/lib/concept-services";
 import * as X from "@/lib/flex-services";
 import * as AI from "@/lib/ai-services";
+import * as Inc from "@/lib/inclusion-services";
+import { BarrierCard } from "@/components/inclusion/BarrierCard";
 import { HomeworkForm } from "@/components/HomeworkForm";
 import { LoadCard } from "@/components/flex/LoadCard";
 import { DealInbox } from "@/components/flex/Deals";
@@ -38,6 +40,7 @@ export default async function TeacherStudent({ params, searchParams }: { params:
   const schoolGoals = sum.plan?.goals.filter((g) => g.place === "SCHOOL") ?? [];
   const lesson = date === S.today() ? D.currentLessonNo(school.bellSchedule, S.nowLocal()) : 1;
   const running = canMark ? (await C.trialsOf(db, user, id)).find((x) => x.trial.status === "RUNNING") : undefined;
+  const barriers = canMark ? await Inc.barriersOf(db, user, id) : null;
   // One gate serves all AI buttons on this page: a teacher who may mark may also write notes and set homework.
   const ai = canMark ? await AI.aiGate(db, user, id, "MARK") : "DENIED";
   const [load, deals, seat] = canMark
@@ -95,13 +98,21 @@ export default async function TeacherStudent({ params, searchParams }: { params:
               date={date}
               bell={school.bellSchedule}
               goals={schoolGoals.map((g) => ({ id: g.id, text: L(g.adultText) }))}
-              initialMarks={sum.marks.filter((m) => m.lessonNo > 0).map((m) => ({ goalId: m.goalId, lessonNo: m.lessonNo, value: m.value }))}
+              initialMarks={sum.marks.filter((m) => m.lessonNo > 0).map((m) => ({ goalId: m.goalId, lessonNo: m.lessonNo, value: m.value, supportGiven: m.supportGiven, barrier: m.barrier }))}
+              supports={sum.plan!.techniques.map((x) => L(x.title))}
               initialLesson={lesson}
               ai={ai === "OK"}
             />
             <p className="muted small">{t("tc.naHint")}</p>
             {ai === "NO_CONSENT" && <p className="ai-note offline"><span aria-hidden="true">✦</span> {t("ai.gate.NO_CONSENT")}</p>}
           </section>
+
+          {barriers && barriers.no > 0 && (
+            <section className="card" id="barriers">
+              <h2>{t("br.title")}</h2>
+              <BarrierCard report={barriers} />
+            </section>
+          )}
 
           <section className="card">
             <h2>{t("tc.noteTitle")}</h2>

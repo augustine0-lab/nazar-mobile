@@ -25,6 +25,7 @@ test("the child shows the bag to the robot, which looks only for the things it k
     if (new URL(r.url()).hostname !== "localhost") outside.push(r.url());
   });
   await login(page, "miras", "123456");
+  await page.goto("/student?more=1");
 
   // Another test may have packed the whole bag already: take the water and the scissors out again.
   for (const title of ["Бутылка воды", "Ножницы для труда"]) {

@@ -19,6 +19,7 @@ test("show mode logs in as any role with one click", async ({ page }) => {
 test("the child packs the bag and the parent is told", async ({ browser }) => {
   const child = await browser.newPage();
   await login(child, "miras", "123456");
+  await child.goto("/student?more=1");
   const bag = child.locator(".sched.bag");
   const open = bag.locator(".sched-item[aria-pressed=false]");
   const n = await open.count();
@@ -89,6 +90,7 @@ test("the parent sets a big goal, writes the sleep diary, reads the week and dow
 
 test("the child sees the big goal the parent chose", async ({ page }) => {
   await login(page, "miras", "123456");
+  await page.goto("/student?more=1");
   await expect(page.getByRole("heading", { name: /Коплю на: Поход в парк с папой/ })).toBeVisible();
 });
 
@@ -152,5 +154,6 @@ test("the demo reset brings back the starting data", async ({ page }) => {
   await expect(page.getByText("Демо-данные вернулись к началу")).toBeVisible();
   await page.getByRole("button", { name: /miras/ }).click();
   await page.waitForURL(/\/student/);
+  await page.goto("/student?more=1");
   await expect(page.getByRole("heading", { name: /Коплю на: Поход в кино всей семьёй/ })).toBeVisible();
 });
