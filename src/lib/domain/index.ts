@@ -263,3 +263,4 @@ export * from "./voice";
 export * from "./wow";
 export * from "./inclusion";
 export * from "./voices";
+export * from "./guide";

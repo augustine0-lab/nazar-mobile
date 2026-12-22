@@ -28,10 +28,11 @@ import * as Inc from "@/lib/inclusion-services";
 import { BarrierCard } from "@/components/inclusion/BarrierCard";
 import { VoiceCard } from "@/components/inclusion/VoiceCard";
 
-export default async function PsychStudent({ params }: { params: Promise<{ id: string }> }) {
+export default async function PsychStudent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ technique?: string }> }) {
   const user = await requireUser("PSYCHOLOGIST");
   const { lang, t, L } = await getT();
   const { id } = await params;
+  const { technique: chosen } = await searchParams;
   const db = getDb();
   if (!(await can(db, user, "VIEW", id))) notFound();
   const { student, cls } = await S.getStudent(db, id);
@@ -121,6 +122,7 @@ export default async function PsychStudent({ params }: { params: Promise<{ id: s
           ) : (
             <TrialStart
               studentId={id}
+              chosen={chosen}
               techniques={techniques.map((tq) => ({ id: tq.id, title: tq.title }))}
               goals={(current?.goals ?? []).filter((g) => g.place === "SCHOOL").map((g) => ({ lineageId: g.lineageId, text: g.adultText }))}
             />

@@ -143,8 +143,10 @@ test("e-mail settings are saved in the profile", async ({ page }) => {
 test("the help page has sources", async ({ page }) => {
   await login(page, "aigul");
   await page.getByRole("link", { name: "Справка" }).click();
-  await expect(page.getByRole("heading", { name: "Учителю" })).toBeVisible();
-  await expect(page.getByText(/Wolraich/)).toBeVisible();
+  await page.getByText("Нужны ли лекарства?").click();
+  await expect(page.getByRole("link", { name: /^Wolraich/ })).toBeVisible();
+  await page.getByRole("heading", { name: "Источники" }).click();
+  await expect(page.getByRole("link", { name: /Pediatrics, 144/ })).toBeVisible();
 });
 
 // Last on purpose: it puts the demo school back to its start.

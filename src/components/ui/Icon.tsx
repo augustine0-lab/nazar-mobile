@@ -4,7 +4,7 @@ import {
   Check, CircleCheck, CircleX, ClipboardList, Dices, DoorOpen, Download, Ellipsis, Eye, Gift, GraduationCap, Handshake, HeartHandshake,
   Headphones, House, Leaf, LifeBuoy, Lightbulb, LibraryBig, LogOut, Maximize, MessageCircle, Mic, NotebookPen, Pause, Phone, PiggyBank, Pin, Repeat2, Wind, Brush, Grid3x3, Clapperboard, ScanEye,
   Play, Presentation, Printer, School, Smartphone, Sparkles, Star, Sun, TriangleAlert, UserRound, UsersRound, Volume2, VolumeX,
-  Gauge, Shapes,
+  Gauge, Search, Shapes,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,7 +22,7 @@ const ICONS = {
   print: Printer, speak: Volume2, mute: VolumeX, camera: Camera, mic: Mic, book: BookOpen, seat: Armchair, window: AppWindow,
   door: DoorOpen, dice: Dices, warn: TriangleAlert, yes: CircleCheck, no: CircleX, strong: BicepsFlexed, star: Star,
   leaf: Leaf, call: Phone, check: Check, eye: Eye, sparkles: Sparkles,
-  pin: Pin, wind: Wind, brush: Brush, grid: Grid3x3, recap: Clapperboard, desk: ScanEye, more: Ellipsis, shelf: LibraryBig, crash: Gauge, portrait: Shapes, roles: Repeat2,
+  pin: Pin, wind: Wind, brush: Brush, grid: Grid3x3, recap: Clapperboard, desk: ScanEye, more: Ellipsis, shelf: LibraryBig, crash: Gauge, portrait: Shapes, search: Search, roles: Repeat2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
