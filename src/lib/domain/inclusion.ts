@@ -89,8 +89,8 @@ export interface Stage {
 }
 
 /**
- * Ten minutes on one activity: Godwin et al. saw more off-task behaviour in longer activities in ordinary classes.
- * The other three limits are our working ones and are called so on the page.
+ * All four limits are our working ones and are called so on the page. Ten minutes on one activity is a guide taken from
+ * Godwin et al. (2016): off-task behaviour grew with the length of an activity in ordinary classes, with no exact cut-off.
  */
 export const LONG_STAGE_MIN = 10;
 export const MANY_STEPS = 3;
