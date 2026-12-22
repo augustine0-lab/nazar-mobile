@@ -49,6 +49,7 @@ export default async function ClassForAll({ searchParams }: { searchParams: Prom
           <div className="row">
             <Link className="btn primary" href={`/teacher/board?class=${cls.id}`}><I name="classForAll" /> {t("board.open")}</Link>
             <Link className="btn" href={`/teacher/read?class=${cls.id}`}><I name="read" /> {t("read.open")}</Link>
+            <Link className="btn" href={`/teacher/portrait?class=${cls.id}`}><I name="portrait" /> {t("por.open")}</Link>
             <Link className="btn" href={`/teacher/shelf?class=${cls.id}`}><I name="shelf" /> {t("shelf.open")}</Link>
             <Link className="btn" href={`/teacher/crash-test?class=${cls.id}`}><I name="crash" /> {t("crash.open")}</Link>
           </div>

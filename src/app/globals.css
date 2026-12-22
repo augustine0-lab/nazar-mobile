@@ -277,7 +277,6 @@ label.check { flex-direction: row; gap: 10px; align-items: flex-start; cursor: p
 .weekrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 0.78rem; }
 .weekrow .cell { border-radius: 8px; padding: 6px 2px; background: var(--surface-2); }
 .weekrow .cell.success { background: var(--accent-soft); }
-.weekrow .cell.bad { background: var(--bad-soft); }
 .weekrow .cell b { display: block; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 
 /* ---------- messages ---------- */
@@ -889,3 +888,44 @@ html[data-calm="1"] .rc-bars span.now::after { transform: scaleX(0.5); }
 .now-more > summary { list-style: none; display: flex; width: fit-content; margin: 0 auto; }
 .now-more > summary::-webkit-details-marker { display: none; }
 .now-more[open] > summary { margin-bottom: 14px; }
+
+/* the child's word about the plan, and the adults' side of a goal */
+.promise { padding-left: 10px; border-left: 3px solid var(--accent-2); }
+.voice { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--accent-soft); }
+.voice.none { background: var(--surface); border: 2px dashed var(--star); }
+.voice ul, .ph-worked, .por-mine, .promises ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.voice li, .promises li { display: flex; gap: 10px; align-items: flex-start; }
+.voice-pick, .por-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; width: 100%; }
+@media (max-width: 560px) { .voice-pick:not(.two) { grid-template-columns: 1fr; } .voice-pick:not(.two) button { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 76px; padding: 14px 18px; } }
+.voice-pick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.voice-pick button, .por-pick button { font: inherit; color: var(--fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 120px; padding: 14px 10px; text-align: center; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.voice-pick button:hover:not(:disabled), .por-pick button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.voice-pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.voice-pick button:disabled { opacity: 0.5; cursor: default; }
+.voice-pick .pic { font-size: 2.4rem; line-height: 1; }
+.goal-check { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--star-soft); }
+
+/* class portrait */
+.por-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.por-pick button { min-height: 200px; }
+.por-pick .pic { font-size: 4rem; line-height: 1; }
+.por-pick b { font-size: 1.15rem; }
+.por-count { font-size: 1.2rem; }
+.por-count b { font-size: 1.8rem; }
+.por-top h2 { font-size: 1.7rem; line-height: 1.2; }
+.por-top p:not(.small) { font-size: 1.15rem; }
+.por-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.por-rows li { display: flex; flex-direction: column; gap: 6px; }
+.por-sides { display: flex; justify-content: space-between; gap: 16px; }
+.por-sides span:last-child { text-align: right; }
+.por-bar { height: 14px; border-radius: 7px; overflow: hidden; background: var(--star-fill); }
+.por-bar i { display: block; height: 100%; background: var(--accent); }
+.crash-class { font-weight: 600; color: var(--accent); }
+
+/* home screens and long pages */
+.ph-ask { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--accent-soft); }
+.group { margin-top: 18px; font-size: 1.3rem; scroll-margin-top: 80px; }
+.sched-day summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.sched-day summary::before { content: "▸"; color: var(--muted); }
+.sched-day[open] summary::before { content: "▾"; }
+.sched-day summary h3 { margin: 0; }

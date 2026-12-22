@@ -42,7 +42,7 @@ export default async function TeacherWeek({ searchParams }: { searchParams: Prom
             <>
               <div className="weekrow" role="list">
                 {r.week.map((d) => (
-                  <div key={d.date} role="listitem" className={`cell ${d.success ? "success" : d.tally.ratio !== null ? "bad" : ""}`}>
+                  <div key={d.date} role="listitem" className={`cell ${d.success ? "success" : ""}`}>
                     {D.shortWeekday(d.date, lang)}
                     <b>{d.tally.ratio === null ? "—" : `${D.pct(d.tally.ratio)}%`}</b>
                   </div>
@@ -53,7 +53,11 @@ export default async function TeacherWeek({ searchParams }: { searchParams: Prom
               ) : (
                 <p className="num">{t("wk.days", { n: r.successDays, total: r.ratedDays })}</p>
               )}
-              {r.ratedDays > 0 && r.struggling.length === 0 && <p className="muted small">{t("wk.allGood")}</p>}
+              {r.ratedDays > 0 && r.struggling.length === 0 && (
+                r.successDays === r.ratedDays
+                  ? <p className="muted small">{t("wk.allGood")}</p>
+                  : <p className="small">{t("wk.mixed")} <Link href={`/teacher/student/${r.id}#barriers`}>{t("br.title")}</Link></p>
+              )}
               {r.struggling.map((s) => (
                 <div key={s.goalId} className="msg" style={{ background: "var(--star-soft)" }}>
                   <b>{t("wk.struggle", { goal: L(s.goal.adultText), n: s.badDays, rated: s.ratedDays })}</b>

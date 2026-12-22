@@ -220,7 +220,7 @@ const planSchema = z.object({
   thresholdPct: z.number().int(),
   workMinutes: z.number().int(),
   breakMinutes: z.number().int(),
-  goals: z.array(z.object({ adultText: z.string(), childText: z.string(), place: z.enum(["SCHOOL", "HOME"]), lineageId: z.string().nullable() })),
+  goals: z.array(z.object({ adultText: z.string(), childText: z.string(), place: z.enum(["SCHOOL", "HOME"]), promise: z.string().max(200).optional(), lineageId: z.string().nullable() })),
   techniqueIds: z.array(z.string()),
   adoptedProposalIds: z.array(z.string()).optional(),
 });
@@ -516,14 +516,51 @@ export async function closeShelfAction(_: ActionState, fd: FormData): Promise<Ac
 
 const SHELF_COOKIE = "nazar_shelf";
 
-/** Public on purpose: a pupil takes a support without a login. Only a random number of the browser is kept. */
-export async function takeSupportAction(code: string, support: string): Promise<{ ok: boolean }> {
+/** Gives the call a random number of this browser, and keeps the number only when something was saved with it. */
+async function withDevice(save: (device: string) => Promise<boolean>): Promise<boolean> {
   const jar = await cookies();
   const known = jar.get(SHELF_COOKIE)?.value;
   const device = known && /^[0-9a-f-]{36}$/.test(known) ? known : crypto.randomUUID();
-  const ok = await I.takeSupport(getDb(), { code, support, device });
+  const ok = await save(device);
   if (ok && device !== known) jar.set(SHELF_COOKIE, device, { httpOnly: true, sameSite: "lax", path: "/", maxAge: SHELF_HOURS * 3600 });
-  return { ok };
+  return ok;
+}
+
+/** Public on purpose: a pupil takes a support without a login. Only a random number of the browser is kept. */
+export async function takeSupportAction(code: string, support: string): Promise<{ ok: boolean }> {
+  return { ok: await withDevice((device) => I.takeSupport(getDb(), { code, support, device })) };
+}
+
+/* ---------- the child's word about the plan ---------- */
+
+const voiceSchema = z.object({
+  studentId: z.string().uuid(),
+  planId: z.string().uuid(),
+  answers: z.record(z.string(), z.string()),
+  asks: z.array(z.string()),
+});
+
+export async function saveVoiceAction(input: z.infer<typeof voiceSchema>): Promise<ActionState> {
+  return run((a) => I.saveVoice(getDb(), a, voiceSchema.parse(input)), null, undefined, false);
+}
+
+/* ---------- class portrait ---------- */
+
+export async function openPortraitAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.openPortrait(getDb(), a, str(fd, "classId")), "flash.portraitOpen");
+}
+
+export async function finishPortraitAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.finishPortrait(getDb(), a, str(fd, "classId")), "flash.portraitDone");
+}
+
+export async function deletePortraitAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run((a) => I.deletePortrait(getDb(), a, str(fd, "classId")), "flash.portraitDeleted");
+}
+
+/** Public on purpose, like the shelf: six answers and a random number of the browser, no login and no name. */
+export async function answerPortraitAction(code: string, answers: string): Promise<{ ok: boolean }> {
+  return { ok: await withDevice((device) => I.answerPortrait(getDb(), { code, answers, device })) };
 }
 
 /* ---------- living text ---------- */

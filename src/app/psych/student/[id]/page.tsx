@@ -26,6 +26,7 @@ import { HardMinutes } from "@/components/wow/HardMinutes";
 import * as W from "@/lib/wow-services";
 import * as Inc from "@/lib/inclusion-services";
 import { BarrierCard } from "@/components/inclusion/BarrierCard";
+import { VoiceCard } from "@/components/inclusion/VoiceCard";
 
 export default async function PsychStudent({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("PSYCHOLOGIST");
@@ -49,6 +50,8 @@ export default async function PsychStudent({ params }: { params: Promise<{ id: s
     canEdit ? M.bagFor(db, id, S.today()) : Promise.resolve(null),
     canEdit ? C.trialsOf(db, user, id) : Promise.resolve([]),
   ]);
+  const asked = canEdit ? await Inc.planToVoice(db, id) : null;
+  const voices = asked && (await Inc.voicesOf(db, user, id));
   const running = tried.find((x) => x.trial.status === "RUNNING");
   const done = tried.filter((x) => x.trial.status === "DONE");
   const current = D.planForDate(plans, S.today());
@@ -66,16 +69,30 @@ export default async function PsychStudent({ params }: { params: Promise<{ id: s
       </div>
 
       <section className="card">
-        <div className="row between"><h2>{t("ps.dynamics")}</h2><span className="eyebrow">{t("ps.share")}</span></div>
-        {series.goals.length ? <GoalChart goals={series.goals.map((g) => ({ ...g, adultText: L(g.adultText) }))} weeks={series.weeks} threshold={current?.thresholdPct ?? base?.thresholdPct ?? 70} /> : <p className="muted">{t("ps.noData")}</p>}
-        {hints.map(({ g, s }) => (
-          <p key={g.id} className="msg" style={{ background: "var(--star-soft)" }}>
-            {s === "RAISE"
-              ? t("ps.hintRaise", { goal: L(g.adultText), n: D.RAISE_BAR * 100 })
-              : t("ps.hintSimplify", { goal: L(g.adultText), n: D.SIMPLIFY_BAR * 100 })}
-          </p>
-        ))}
+        <div className="row">
+          <Link className="btn" href={`/report/${id}`}>{t("rp.link")}</Link>
+          <Link className="btn" href={`/passport/${id}`}>{t("pp.link")}</Link>
+          <Link className="btn" href={`/chat/${id}`}>{t("chat.open")}</Link>
+          {canEdit && <Link className="btn" href={`/stories/${id}`}>{t("story.manage")}</Link>}
+        </div>
       </section>
+
+      <nav className="chips" aria-label={t("ps.groups")}>
+        {(["child", "lesson", "plan", "data"] as const).map((k) => <a key={k} className="chip" href={`#g-${k}`}>{t(`ps.g.${k}`)}</a>)}
+      </nav>
+
+      <h2 className="group" id="g-child">{t("ps.g.child")}</h2>
+
+      {asked && (
+        <section className="card" id="voice">
+          <h3>{t("pp.voice")}</h3>
+          <VoiceCard plan={asked} voice={voices?.get(asked.id)} name={student.displayName.split(" ")[0]} />
+        </section>
+      )}
+
+      <section className="card"><MoodStrip moods={moods} today={S.today()} /></section>
+
+      <h2 className="group" id="g-lesson">{t("ps.g.lesson")}</h2>
 
       <section className="card" id="barriers">
         <div className="row between"><h2>{t("br.title")}</h2><span className="eyebrow">{t("br.eyebrow", { n: D.BARRIER_WEEKS })}</span></div>
@@ -119,16 +136,98 @@ export default async function PsychStudent({ params }: { params: Promise<{ id: s
         </section>
       )}
 
+      {sound && (
+        <section className="card">
+          <h2><I name="sound" /> {t("snd.trialTitle")}</h2>
+          <SoundCard studentId={id} report={sound} manage={false} />
+        </section>
+      )}
+
+      <h2 className="group" id="g-plan">{t("ps.g.plan")}</h2>
+
+      {canEdit ? (
+        <section className="card">
+          <h2>{t("ps.editor")}</h2>
+          <p className="muted small">{t("ps.editorHint")}</p>
+          <PlanEditor
+            studentId={id}
+            proposals={proposals.map(({ p, author, role }) => ({
+              id: p.id,
+              adultText: L(p.adultText),
+              childText: L(p.childText),
+              place: p.place,
+              reason: L(p.reason),
+              from: t("prop.from", { name: L(author), role: t(`role.${role}`) }),
+            }))}
+            techniques={techniques.map((tq) => ({ id: tq.id, title: L(tq.title), evidence: tq.evidence }))}
+            initial={{
+              thresholdPct: base?.thresholdPct ?? 70,
+              workMinutes: base?.workMinutes ?? 10,
+              breakMinutes: base?.breakMinutes ?? 3,
+              goals: base?.goals.map((g) => ({ adultText: L(g.adultText), childText: L(g.childText), place: g.place, promise: g.promise ? L(g.promise) : "", lineageId: g.lineageId })) ?? [{ adultText: "", childText: "", place: "SCHOOL", promise: "", lineageId: null }],
+              techniqueIds: base?.techniques.map((tq) => tq.id) ?? [],
+            }}
+          />
+        </section>
+      ) : (
+        <section className="card warn"><p>{t("ps.editBlocked")}</p></section>
+      )}
+
       <section className="card">
-        <div className="row">
-          <Link className="btn" href={`/report/${id}`}>{t("rp.link")}</Link>
-          <Link className="btn" href={`/passport/${id}`}>{t("pp.link")}</Link>
-          <Link className="btn" href={`/chat/${id}`}>{t("chat.open")}</Link>
-          {canEdit && <Link className="btn" href={`/stories/${id}`}>{t("story.manage")}</Link>}
+        <h2>{t("ps.versions")}</h2>
+        <div className="table-wrap">
+          <table className="data">
+            <thead><tr><th>{t("ps.col.version")}</th><th>{t("ps.col.status")}</th><th>{t("ps.col.from")}</th><th>{t("ps.col.goals")}</th></tr></thead>
+            <tbody>
+              {plans.map((p) => (
+                <tr key={p.id}>
+                  <td className="num">{p.version}</td>
+                  <td>{t(`ps.status.${p.status}`)}</td>
+                  <td>{p.effectiveFrom ? D.formatDate(p.effectiveFrom, lang) : "—"}</td>
+                  <td className="num">{p.goals.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section className="card"><MoodStrip moods={moods} today={S.today()} /></section>
+      {canEdit && (
+        <section className="card">
+          <details>
+            <summary><h2 style={{ display: "inline" }}><I name="bag" /> {t("bag.editor")}</h2></summary>
+            <div style={{ marginTop: 12 }}><BagEditor studentId={id} items={bag?.items ?? []} /></div>
+          </details>
+        </section>
+      )}
+
+      {canEdit && (
+        <section className="card">
+          <details>
+            <summary><h2 style={{ display: "inline" }}>{t("sch.editor")}</h2></summary>
+            <div style={{ marginTop: 12 }}><ScheduleEditor studentId={id} items={schedule} /></div>
+          </details>
+        </section>
+      )}
+
+      <h2 className="group" id="g-data">{t("ps.g.data")}</h2>
+
+      <section className="card">
+        <div className="row between"><h2>{t("ps.dynamics")}</h2><span className="eyebrow">{t("ps.share")}</span></div>
+        {series.goals.length ? <GoalChart goals={series.goals.map((g) => ({ ...g, adultText: L(g.adultText) }))} weeks={series.weeks} threshold={current?.thresholdPct ?? base?.thresholdPct ?? 70} /> : <p className="muted">{t("ps.noData")}</p>}
+        {hints.map(({ g, s }) => (
+          <p key={g.id} className="msg" style={{ background: "var(--star-soft)" }}>
+            {s === "RAISE"
+              ? t("ps.hintRaise", { goal: L(g.adultText), n: D.RAISE_BAR * 100 })
+              : t("ps.hintSimplify", { goal: L(g.adultText), n: D.SIMPLIFY_BAR * 100 })}
+          </p>
+        ))}
+      </section>
+
+      <section className="card">
+        <h2>{t("load.title")}</h2>
+        <LoadCard load={load} />
+      </section>
 
       <section className="card">
         <h2>{t("sc.results")}</h2>
@@ -159,85 +258,10 @@ export default async function PsychStudent({ params }: { params: Promise<{ id: s
         </p>
       </section>
 
-      {canEdit ? (
-        <section className="card">
-          <h2>{t("ps.editor")}</h2>
-          <p className="muted small">{t("ps.editorHint")}</p>
-          <PlanEditor
-            studentId={id}
-            proposals={proposals.map(({ p, author, role }) => ({
-              id: p.id,
-              adultText: L(p.adultText),
-              childText: L(p.childText),
-              place: p.place,
-              reason: L(p.reason),
-              from: t("prop.from", { name: L(author), role: t(`role.${role}`) }),
-            }))}
-            techniques={techniques.map((tq) => ({ id: tq.id, title: L(tq.title), evidence: tq.evidence }))}
-            initial={{
-              thresholdPct: base?.thresholdPct ?? 70,
-              workMinutes: base?.workMinutes ?? 10,
-              breakMinutes: base?.breakMinutes ?? 3,
-              goals: base?.goals.map((g) => ({ adultText: L(g.adultText), childText: L(g.childText), place: g.place, lineageId: g.lineageId })) ?? [{ adultText: "", childText: "", place: "SCHOOL", lineageId: null }],
-              techniqueIds: base?.techniques.map((tq) => tq.id) ?? [],
-            }}
-          />
-        </section>
-      ) : (
-        <section className="card warn"><p>{t("ps.editBlocked")}</p></section>
-      )}
-
       {canEdit && (
         <section className="card">
           <h2>{t("hl.title")}</h2>
           {health ? <HealthView logs={health.logs} analysis={health.analysis} /> : <p className="muted">{t("hl.off")}</p>}
-        </section>
-      )}
-
-      {canEdit && (
-        <section className="card">
-          <details>
-            <summary><h2 style={{ display: "inline" }}><I name="bag" /> {t("bag.editor")}</h2></summary>
-            <div style={{ marginTop: 12 }}><BagEditor studentId={id} items={bag?.items ?? []} /></div>
-          </details>
-        </section>
-      )}
-
-      {canEdit && (
-        <section className="card">
-          <details>
-            <summary><h2 style={{ display: "inline" }}>{t("sch.editor")}</h2></summary>
-            <div style={{ marginTop: 12 }}><ScheduleEditor studentId={id} items={schedule} /></div>
-          </details>
-        </section>
-      )}
-
-      <section className="card">
-        <h2>{t("ps.versions")}</h2>
-        <div className="table-wrap">
-          <table className="data">
-            <thead><tr><th>{t("ps.col.version")}</th><th>{t("ps.col.status")}</th><th>{t("ps.col.from")}</th><th>{t("ps.col.goals")}</th></tr></thead>
-            <tbody>
-              {plans.map((p) => (
-                <tr key={p.id}>
-                  <td className="num">{p.version}</td>
-                  <td>{t(`ps.status.${p.status}`)}</td>
-                  <td>{p.effectiveFrom ? D.formatDate(p.effectiveFrom, lang) : "—"}</td>
-                  <td className="num">{p.goals.length}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="card">
-        <h2>{t("load.title")}</h2>
-        <LoadCard load={load} />
-      </section>
-      {sound && (
-        <section className="card">
-          <h2><I name="sound" /> {t("snd.trialTitle")}</h2>
-          <SoundCard studentId={id} report={sound} manage={false} />
         </section>
       )}
     </Shell>

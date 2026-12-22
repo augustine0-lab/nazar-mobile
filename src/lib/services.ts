@@ -36,6 +36,7 @@ import {
   techniques,
   trials,
   passports,
+  planVoices,
   users,
   type Barrier,
   type MarkValue,
@@ -477,6 +478,7 @@ export async function submitPlan(
           lineageId: input.goalLineage[position] ?? crypto.randomUUID(),
           adultText: g.adultText.trim(),
           childText: g.childText.trim(),
+          promise: g.promise?.trim() || null,
           place: g.place,
           position,
         })
@@ -569,6 +571,7 @@ export async function purgeRevokedData(db: DB, now = new Date()) {
       tx.delete(healthSettings).where(eq(healthSettings.studentId, c.studentId)).run();
       tx.delete(trials).where(eq(trials.studentId, c.studentId)).run();
       tx.delete(passports).where(eq(passports.studentId, c.studentId)).run();
+      tx.delete(planVoices).where(eq(planVoices.studentId, c.studentId)).run();
       tx.delete(roomSettings).where(eq(roomSettings.studentId, c.studentId)).run();
     });
     purged.push(c.studentId);

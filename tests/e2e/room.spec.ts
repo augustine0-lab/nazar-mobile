@@ -66,7 +66,7 @@ test("the parent turns the room off and the child leaves it at once", async ({ b
   const parent = await open(browser, "erlan");
   const card = parent.locator("#room");
   await expect(card.getByText("Сейчас включено, с камерой.")).toBeVisible();
-  await card.getByLabel(/Разрешить Алия заходить/).uncheck();
+  await card.getByLabel(/Можно заходить в комнату/).uncheck();
   await card.getByRole("button", { name: "Сохранить" }).click();
   await expect(card.getByText("Сейчас выключено.")).toBeVisible();
 

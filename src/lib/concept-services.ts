@@ -166,13 +166,6 @@ export async function passportOf(db: DB, actor: Actor, studentId: string) {
     db.select({ name: users.name }).from(psychAssignments).innerJoin(users, eq(users.id, psychAssignments.psychologistId)).where(eq(psychAssignments.studentId, studentId)),
   ]);
   const teacher = cls.teacherId ? await db.query.users.findFirst({ where: eq(users.id, cls.teacherId) }) : null;
-  const monday = D.mondayOf(today);
-  const weeks = await Promise.all(
-    [3, 2, 1, 0].map(async (back) => {
-      const days = await S.weekSummary(db, studentId, D.addDays(monday, -7 * back));
-      return { rated: days.filter((d) => d.tally.ratio !== null).length, success: days.filter((d) => d.success).length };
-    }),
-  );
   S.audit(db, actor, "passport.view", studentId);
   return {
     student,
@@ -184,7 +177,6 @@ export async function passportOf(db: DB, actor: Actor, studentId: string) {
     plan: D.planForDate(plans, today),
     tried: tried.filter((x) => x.trial.status === "DONE"),
     running: tried.find((x) => x.trial.status === "RUNNING") ?? null,
-    month: { rated: weeks.reduce((a, w) => a + w.rated, 0), success: weeks.reduce((a, w) => a + w.success, 0) },
     parents,
     psychs: psychs.map((p) => p.name),
   };

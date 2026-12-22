@@ -4,6 +4,8 @@ import { ChildSwitch } from "@/components/ChildSwitch";
 import { PlanView } from "@/components/PlanView";
 import { ProposeGoal } from "@/components/ProposeGoal";
 import { aiConsentAction, approvePlanAction, consentAction } from "@/app/actions";
+import { VoiceCard } from "@/components/inclusion/VoiceCard";
+import * as Inc from "@/lib/inclusion-services";
 import * as AI from "@/lib/ai-services";
 import { getDb } from "@/db";
 import { pickChild } from "@/lib/children";
@@ -27,6 +29,10 @@ export default async function ParentPlan({ searchParams }: { searchParams: Promi
   const current = D.planForDate(plans, S.today());
   const upcoming = plans.find((p) => p.status === "ACTIVE" && p.effectiveFrom && p.effectiveFrom > S.today());
   const pending = plans.find((p) => p.status === "PENDING");
+  const voices = active ? await Inc.voicesOf(db, user, child.id) : null;
+  const name = child.displayName.split(" ")[0];
+  const voiced = pending ?? upcoming ?? current;
+  const word = voices && voiced && <div id="voice"><VoiceCard plan={voiced} voice={voices.get(voiced.id)} name={name} /></div>;
 
   return (
     <Shell current="/parent/plan">
@@ -73,6 +79,7 @@ export default async function ParentPlan({ searchParams }: { searchParams: Promi
         <section className="card warn">
           <h2>{t("ppl.newFromPsych", { v: pending.version })}</h2>
           <PlanView plan={pending} />
+          {word}
           {active ? (
             <ActionForm action={approvePlanAction} className="row">
               <input type="hidden" name="studentId" value={child.id} />
@@ -91,12 +98,14 @@ export default async function ParentPlan({ searchParams }: { searchParams: Promi
         <section className="card">
           <h2>{t("ppl.from", { date: D.formatDate(upcoming.effectiveFrom!, lang), v: upcoming.version })}</h2>
           <PlanView plan={upcoming} />
+          {!pending && word}
         </section>
       )}
 
       <section className="card">
         <h2>{current ? t("ppl.currentV", { v: current.version }) : t("ppl.current")}</h2>
         {current ? <PlanView plan={current} /> : <p className="muted">{t("ppl.none")}</p>}
+        {voiced === current && word}
       </section>
 
       {active && (

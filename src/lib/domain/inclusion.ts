@@ -189,12 +189,13 @@ export const NOON = 12;
 export const EVENING_HOUR = 18;
 export const dayPart = (hour: number): DayPart => (hour < NOON ? "morning" : hour < EVENING_HOUR ? "afternoon" : "evening");
 
-export type NowKind = "mood" | "schedule" | "homework" | "bag" | "rest";
+export type NowKind = "plan" | "mood" | "schedule" | "homework" | "bag" | "rest";
 /** What matters first at each part of the day. */
 const NOW_ORDER: Record<DayPart, NowKind[]> = {
-  morning: ["mood", "schedule"],
-  afternoon: ["homework", "mood", "bag"],
-  evening: ["bag", "homework", "mood"],
+  // A question about a new plan comes rarely, so it may go before the homework.
+  morning: ["mood", "plan", "schedule"],
+  afternoon: ["plan", "homework", "mood", "bag"],
+  evening: ["bag", "plan", "homework", "mood"],
 };
 
 /** The one thing the pupil's first screen shows now: the first one in the order that is still open. */

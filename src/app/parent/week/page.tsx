@@ -76,6 +76,7 @@ export default async function ParentWeek({ searchParams }: { searchParams: Promi
 
       <section className="card">
         <WeekStrip days={r.week} today={S.workDay()} />
+        <p className="muted small">{t("week.countHint")}</p>
       </section>
 
       <section className="card">

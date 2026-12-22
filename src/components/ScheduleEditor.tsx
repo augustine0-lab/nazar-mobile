@@ -5,6 +5,8 @@ import { SCHEDULE_EMOJI } from "@/lib/icons";
 import { SCHEDULE_ICONS, type ScheduleIcon } from "@/db/schema";
 import { WEEKDAYS, type MsgKey } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
+import { weekday } from "@/lib/domain";
+import * as S from "@/lib/services";
 
 interface Item {
   id: string;
@@ -18,6 +20,8 @@ interface Item {
 export async function ScheduleEditor({ studentId, items }: { studentId: string; items: Item[] }) {
   const { lang, t, L } = await getT();
   const days = WEEKDAYS[lang];
+  // Only today is open: a whole week at once is several screens long.
+  const today = weekday(S.today());
   return (
     <div className="stack">
       <p className="muted small">{t("sch.hint")}</p>
@@ -25,8 +29,8 @@ export async function ScheduleEditor({ studentId, items }: { studentId: string; 
         const day = items.filter((i) => i.weekday === wd);
         if (!day.length) return null;
         return (
-          <div key={wd} className="stack">
-            <h3>{days[wd - 1]}</h3>
+          <details key={wd} className="sched-day" open={wd === today}>
+            <summary><h3>{days[wd - 1]}</h3> <span className="muted small num">{t("sch.count", { n: day.length })}</span></summary>
             <div className="list">
               {day.map((it) => (
                 <div key={it.id} className="sched-edit">
@@ -41,7 +45,7 @@ export async function ScheduleEditor({ studentId, items }: { studentId: string; 
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         );
       })}
       {!items.length && <p className="muted">{t("sch.noItems")}</p>}

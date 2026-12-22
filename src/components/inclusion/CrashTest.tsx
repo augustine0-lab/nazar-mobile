@@ -1,20 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { saveBoardAction } from "@/app/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { Emoji } from "@/components/ui/Emoji";
 import { I } from "@/components/ui/Icon";
+import type { PortraitSummary } from "@/db/schema";
 import {
   LONG_SIT_MIN, LONG_STAGE_MIN, MAX_BOARD_STEPS, MAX_STAGE_STEPS, MAX_STEP_MINUTES, STAGE_ICON, STAGE_KINDS,
-  boardStepsToText, clampMinutes, crashTest, fixStage, stagesToBoard, type CrashFinding, type CrashResult, type Stage, type StageKind,
+  boardStepsToText, clampMinutes, crashTest, fixStage, hardFor, stagesToBoard, type CrashFinding, type CrashResult, type Stage, type StageKind,
 } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n/client";
 
 const EMPTY: Stage = { kind: "write", text: "", minutes: 5, steps: 1, warn: false };
 
 /** The teacher lists the stages, runs the test, fixes what is red and runs again. Everything is counted in the browser. */
-export function CrashTest({ classId, initial }: { classId: string; initial: Stage[] }) {
+export function CrashTest({ classId, initial, portrait }: { classId: string; initial: Stage[]; portrait: PortraitSummary | null }) {
   const { t } = useI18n();
   const [stages, setStages] = useState<Stage[]>(initial.length ? initial : [{ ...EMPTY }]);
   const [first, setFirst] = useState<CrashResult | null>(null);
@@ -25,6 +27,12 @@ export function CrashTest({ classId, initial }: { classId: string; initial: Stag
   const run = () => {
     setRan(true);
     setFirst((f) => f ?? result);
+  };
+  /** What this class said about itself in the portrait, next to the rule it touches. */
+  const inClass = (f: CrashFinding) => {
+    const n = portrait && hardFor(portrait, f.rule);
+    if (!portrait || n === null) return null;
+    return n === "most" ? t(`crash.${f.rule}.most`) : t(`crash.${f.rule}.class`, { n, people: portrait.people });
   };
   const fixed = (f: CrashFinding) => fixStage(stages, f, t("crash.moveBreak"));
 
@@ -48,6 +56,7 @@ export function CrashTest({ classId, initial }: { classId: string; initial: Stag
                     <span className="crash-when num">{f.to - f.from === 1 ? t("crash.minute", { n: f.to }) : t("crash.minutes", { from: f.from + 1, to: f.to })}</span>
                     <span className="stack" style={{ gap: 4 }}>
                       <b>{t(`crash.${f.rule}`, { stage: named(f.stage), long: LONG_STAGE_MIN, sit: LONG_SIT_MIN, steps: stages[f.stage].steps })}</b>
+                      {inClass(f) && <span className="small crash-class">{inClass(f)}</span>}
                       <span className="small">{t(`crash.${f.rule}.fix`)}</span>
                     </span>
                     {canFix ? <button type="button" className="btn" onClick={() => setStages(next)}>{t("crash.fix")}</button> : <span className="muted small">{t("crash.noRoom", { max: MAX_BOARD_STEPS })}</span>}
@@ -56,6 +65,7 @@ export function CrashTest({ classId, initial }: { classId: string; initial: Stag
               })}
             </ul>
           )}
+          {!portrait && result.findings.length > 0 && <p className="small">{t("crash.noPortrait")} <Link href={`/teacher/portrait?class=${classId}`}>{t("por.open")}</Link></p>}
           <p className="muted small">{t("crash.honest", { long: LONG_STAGE_MIN })}</p>
         </section>
       )}

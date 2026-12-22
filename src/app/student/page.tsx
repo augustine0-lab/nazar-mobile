@@ -22,6 +22,7 @@ import * as X from "@/lib/flex-services";
 import { StartDice } from "@/components/flex/StartDice";
 import { DealBadge } from "@/components/flex/Deals";
 import { NowCard, type NowData } from "@/components/inclusion/NowCard";
+import * as Inc from "@/lib/inclusion-services";
 import { SCHEDULE_EMOJI } from "@/lib/icons";
 import { demoEnabled } from "@/lib/demo-mode";
 
@@ -52,11 +53,11 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
   ]);
   const deals = await X.dealsFor(db, hw.map((h) => h.id));
   const dealOf = (id: string) => deals.filter((d) => d.homeworkId === id).at(-1);
-  const { now: asked, more } = await searchParams;
+  const { now: askedPart, more } = await searchParams;
   const hour = S.nowLocal().hour;
   const demo = demoEnabled();
   // In show mode the part of the day can be picked, so the whole day fits into a demonstration.
-  const part = demo && D.isDayPart(asked) ? asked : D.dayPart(hour);
+  const part = demo && D.isDayPart(askedPart) ? askedPart : D.dayPart(hour);
   const evening = hour >= D.BAG_EVENING_HOUR;
   const bagCard = bag.items.length > 0 && (
     <section className="card">
@@ -69,12 +70,15 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
   const affordable = rewards.filter((r) => r.cost <= st.balance).at(-1);
   const next = rewards.find((r) => r.cost > st.balance);
   const lessonGoals = plan?.goals ?? [];
+  const asked = await Inc.planToVoice(db, me.id);
+  // Only a new plan asks by itself; the child can answer about the current one from «Мои цели» at any time.
+  const newPlan = asked?.status === "PENDING" && !(await Inc.voicesOf(db, user, me.id)).has(asked.id);
 
   const tasks = D.startOptions(hw);
   const task = tasks[0];
   const morning = sched.items.filter((i) => Number(i.time.slice(0, 2)) < D.NOON && !sched.doneIds.has(i.id));
   const unpacked = bag.items.filter((i) => !bag.doneIds.has(i.id));
-  const kind = D.nowKind(part, { mood: moodNow === null, schedule: morning.length > 0, homework: Boolean(task), bag: unpacked.length > 0 });
+  const kind = D.nowKind(part, { plan: newPlan, mood: moodNow === null, schedule: morning.length > 0, homework: Boolean(task), bag: unpacked.length > 0 });
   const now: NowData = {
     mood: { studentId: me.id, slot: moodSlot, initial: moodNow },
     schedule: morning[0] ? { id: morning[0].id, icon: SCHEDULE_EMOJI[morning[0].icon], title: L(morning[0].title), time: morning[0].time, left: morning.length } : null,
@@ -138,6 +142,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
                 <ul className="stack" style={{ margin: 0, paddingLeft: 20 }}>
                   {lessonGoals.map((g) => <li key={g.id}>{L(g.childText)}</li>)}
                 </ul>
+                <Link href="/student/plan">{t("voice.link")}</Link>
               </section>
             )}
 

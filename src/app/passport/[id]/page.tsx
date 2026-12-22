@@ -7,7 +7,9 @@ import { savePassportAction } from "@/app/actions";
 import { getDb } from "@/db";
 import { can } from "@/lib/access";
 import { HOME_BY_ROLE, requireUser } from "@/lib/session";
+import { VoiceCard } from "@/components/inclusion/VoiceCard";
 import * as C from "@/lib/concept-services";
+import * as Inc from "@/lib/inclusion-services";
 import * as D from "@/lib/domain";
 import { I, type IconName } from "@/components/ui/Icon";
 import { getT } from "@/lib/i18n/server";
@@ -27,6 +29,7 @@ export default async function Passport({ params }: { params: Promise<{ id: strin
   if (!(await can(db, user, "VIEW_PASSPORT", id))) notFound();
   const canEdit = await can(db, user, "EDIT_PASSPORT", id);
   const p = await C.passportOf(db, user, id);
+  const voice = p.plan ? (await Inc.voicesOf(db, user, id)).get(p.plan.id) : undefined;
   const back = user.role === "PARENT" ? `/parent?child=${id}` : `${HOME_BY_ROLE[user.role]}/student/${id}`;
   const keep = p.tried.filter((x) => x.trial.decision === "KEEP");
   const drop = p.tried.filter((x) => x.trial.decision === "DROP");
@@ -35,7 +38,7 @@ export default async function Passport({ params }: { params: Promise<{ id: strin
     <Shell current={HOME_BY_ROLE[user.role]}>
       <div className="no-print stack">
         <Link href={back} className="small">{t("rp.back")}</Link>
-        <PrintButton />
+        <div className="row"><PrintButton /></div>
       </div>
       <article className="report stack">
         <header className="stack" style={{ gap: 4 }}>
@@ -52,6 +55,11 @@ export default async function Passport({ params }: { params: Promise<{ id: strin
           </span>
         </header>
         <p>{t("pp.lead")}</p>
+
+        <section className="card">
+          <h2>{t("pp.voice")}</h2>
+          {p.plan ? <VoiceCard plan={p.plan} voice={voice} name={p.student.displayName.split(" ")[0]} /> : <p className="muted">{t("pp.noPlan")}</p>}
+        </section>
 
         <div className="grid2">
           {D.PASSPORT_FIELDS.map((f) => (
@@ -91,7 +99,6 @@ export default async function Passport({ params }: { params: Promise<{ id: strin
               )}
               {p.running && <p className="small">{t("pp.running", { technique: L(p.running.technique.title), date: D.formatDate(p.running.trial.endDate, lang) })}</p>}
             </div>
-            <p className="num">{p.month.rated ? t("pp.month", { n: p.month.success, total: p.month.rated }) : t("pp.monthNone")}</p>
           </div>
         </section>
 

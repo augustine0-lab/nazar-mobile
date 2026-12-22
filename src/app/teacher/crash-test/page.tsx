@@ -4,6 +4,7 @@ import { CrashTest } from "@/components/inclusion/CrashTest";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/session";
 import * as C from "@/lib/concept-services";
+import * as Inc from "@/lib/inclusion-services";
 import * as D from "@/lib/domain";
 import { getT } from "@/lib/i18n/server";
 
@@ -15,7 +16,7 @@ export default async function CrashTestPage({ searchParams }: { searchParams: Pr
   const classes = await C.teacherClasses(db, user);
   const asked = (await searchParams).class;
   const cls = classes.find((c) => c.id === asked) ?? classes[0];
-  const board = cls ? await C.boardOf(db, user, cls.id) : [];
+  const [board, portrait] = cls ? await Promise.all([C.boardOf(db, user, cls.id), Inc.portraitOf(db, user, cls.id)]) : [[], null];
   const stages = D.stagesFromBoard(board.map((s) => ({ ...s, text: L(s.text) })));
 
   return (
@@ -24,7 +25,7 @@ export default async function CrashTestPage({ searchParams }: { searchParams: Pr
         <Link href={`/teacher/class${cls ? `?class=${cls.id}` : ""}`} className="small">← {t("udl.title")}</Link>
         <h1>{t("crash.title")}{cls ? `: ${cls.name}` : ""}</h1>
       </div>
-      {cls ? <CrashTest classId={cls.id} initial={stages} /> : <p className="muted">{t("udl.noClass")}</p>}
+      {cls ? <CrashTest classId={cls.id} initial={stages} portrait={portrait?.status === "DONE" ? portrait.summary : null} /> : <p className="muted">{t("udl.noClass")}</p>}
     </Shell>
   );
 }
