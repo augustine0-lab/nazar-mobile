@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { dismissProposalAction, submitPlanAction } from "@/app/actions";
-import { MAX_GOALS, validatePlan } from "@/lib/domain";
+import { goalFlag, MAX_GOALS, validatePlan } from "@/lib/domain";
 import { msgText } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n";
 
-type Goal = { adultText: string; childText: string; place: "SCHOOL" | "HOME"; lineageId: string | null };
+type Goal = { adultText: string; childText: string; place: "SCHOOL" | "HOME"; promise: string; lineageId: string | null };
 type Init = { thresholdPct: number; workMinutes: number; breakMinutes: number; goals: Goal[]; techniqueIds: string[] };
 
 /** Templates are message keys, so they are offered in the language the psychologist reads. */
@@ -56,7 +56,7 @@ export function PlanEditor({
 
   // A proposal taken into the plan is marked adopted only when the plan is sent.
   function take(p: Proposal) {
-    setPlan({ ...plan, goals: [...plan.goals, { adultText: p.adultText, childText: p.childText, place: p.place, lineageId: null }] });
+    setPlan({ ...plan, goals: [...plan.goals, { adultText: p.adultText, childText: p.childText, place: p.place, promise: "", lineageId: null }] });
     setAdopted([...adopted, p.id]);
     setOpen(open.filter((x) => x.id !== p.id));
   }
@@ -105,14 +105,17 @@ export function PlanEditor({
             </label>
             <button type="button" className="btn quiet danger" onClick={() => setPlan({ ...plan, goals: plan.goals.filter((_, j) => j !== i) })}>{t("pe.remove")}</button>
           </div>
+          <label>{t("pe.promise")}<input id={`goal-${i}-promise`} value={g.promise} maxLength={200} placeholder={t("pe.promiseExample")} onChange={(e) => setGoal(i, { promise: e.target.value })} /></label>
+          {g.adultText.trim() && !g.promise.trim() && <p className="muted small">{t("pe.noPromise")}</p>}
+          <GoalCheck text={g.adultText} promise={g.promise} onTake={(next) => setGoal(i, next)} />
         </fieldset>
       ))}
       {plan.goals.length < MAX_GOALS && (
         <div className="row">
-          <button type="button" className="btn" onClick={() => setPlan({ ...plan, goals: [...plan.goals, { adultText: "", childText: "", place: "SCHOOL", lineageId: null }] })}>{t("pe.addGoal")}</button>
+          <button type="button" className="btn" onClick={() => setPlan({ ...plan, goals: [...plan.goals, { adultText: "", childText: "", place: "SCHOOL", promise: "", lineageId: null }] })}>{t("pe.addGoal")}</button>
           <select aria-label={t("pe.templateAria")} value="" onChange={(e) => {
             const i = Number(e.target.value);
-            if (TEMPLATES[i]) setPlan({ ...plan, goals: [...plan.goals, { ...template(i), place: TEMPLATES[i].place, lineageId: null }] });
+            if (TEMPLATES[i]) setPlan({ ...plan, goals: [...plan.goals, { ...template(i), place: TEMPLATES[i].place, promise: "", lineageId: null }] });
           }}>
             <option value="">{t("pe.template")}</option>
             {TEMPLATES.map((_, i) => <option key={i} value={i}>{template(i).adultText}</option>)}
@@ -148,6 +151,27 @@ export function PlanEditor({
         <button className="btn primary" type="button" disabled={pending || errors.length > 0} onClick={submit}>{t("pe.submit")}</button>
       </div>
       {msg?.error && <p className="msg err" role="alert">{msg.error}</p>}
+    </div>
+  );
+}
+
+/** «Кому нужна эта цель?»: a hint when the words ask for convenient behaviour. The psychologist may ignore it. */
+function GoalCheck({ text, promise, onTake }: { text: string; promise: string; onTake: (next: Partial<Goal>) => void }) {
+  const { t } = useI18n();
+  const flag = goalFlag(text);
+  if (!flag) return null;
+  const next = { adultText: t(`goal.${flag}.adult`), childText: t(`goal.${flag}.child`), promise: t(`goal.${flag}.promise`) };
+  return (
+    <div className="goal-check" role="note">
+      <b>{t("goal.who")}</b>
+      <span>{t(`goal.${flag}.why`)}</span>
+      <span>{t("goal.instead")} <b>«{next.adultText}»</b></span>
+      <span className="small">{t("plan.promise", { text: next.promise })}</span>
+      <div className="row">
+        {/* A promise the psychologist has already written stays. */}
+        <button type="button" className="btn" onClick={() => onTake(promise.trim() ? { ...next, promise } : next)}>{t("goal.take")}</button>
+        <span className="muted small">{t("goal.hint")}</span>
+      </div>
     </div>
   );
 }

@@ -26,6 +26,7 @@ import {
   stories,
   trials,
   passports,
+  planVoices,
   users,
   type GoalPlace,
   type Medication,
@@ -310,6 +311,7 @@ export async function exportStudentData(db: DB, actor: Actor, studentId: string)
     student: { name: student.displayName, birthYear: student.birthYear, class: cls.name, school: school.name },
     consents: await db.query.consents.findMany({ where: eq(consents.studentId, studentId) }),
     plans: await S.plansOf(db, studentId),
+    childsWordAboutPlans: await db.query.planVoices.findMany({ where: eq(planVoices.studentId, studentId) }),
     // Why a NO was not counted is the teacher's note about the lesson; the family gets the result: counted or not.
     marks: (await db.query.marks.findMany({ where: eq(marks.studentId, studentId), orderBy: asc(marks.date) })).map(
       ({ supportGiven, barrier: _barrier, ...m }) => ({ ...m, counted: !D.isExcused({ value: m.value, supportGiven }) }),

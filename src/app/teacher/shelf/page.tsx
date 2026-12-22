@@ -1,25 +1,16 @@
 import { I } from "@/components/ui/Icon";
 import Link from "next/link";
-import { headers } from "next/headers";
-import QRCode from "qrcode";
 import { Shell } from "@/components/Shell";
 import { ActionForm } from "@/components/ActionForm";
 import { ShelfScreen } from "@/components/inclusion/ShelfScreen";
 import { clearShelfAction, closeShelfAction, openShelfAction } from "@/app/actions";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/session";
+import { roomLink } from "@/lib/room-link";
 import * as C from "@/lib/concept-services";
 import * as Inc from "@/lib/inclusion-services";
 import * as D from "@/lib/domain";
 import { getT } from "@/lib/i18n/server";
-
-/** The address people in the room open: the one the teacher uses now. */
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto")?.split(",")[0] ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 /** «Полка поддержек» for the projector: the QR code, and what the class took, without names. */
 export default async function TeacherShelf({ searchParams }: { searchParams: Promise<{ class?: string }> }) {
@@ -31,9 +22,7 @@ export default async function TeacherShelf({ searchParams }: { searchParams: Pro
   const cls = classes.find((c) => c.id === asked) ?? classes[0];
   const shelf = cls ? await Inc.shelfOf(db, user, cls.id) : null;
   const state = shelf ? await Inc.shelfState(db, user, cls.id) : null;
-  const url = shelf ? `${await origin()}/shelf/${shelf.code}` : "";
-  // Drawn here, on our server: the address goes to no outside service.
-  const qr = shelf ? await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "";
+  const link = shelf ? await roomLink(`/shelf/${shelf.code}`) : null;
 
   return (
     <Shell current="/teacher/class">
@@ -43,14 +32,14 @@ export default async function TeacherShelf({ searchParams }: { searchParams: Pro
       </div>
       {!cls ? (
         <p className="muted">{t("udl.noClass")}</p>
-      ) : shelf && state ? (
+      ) : shelf && state && link ? (
         <>
           <section className="card shelf-door">
-            <div className="shelf-qr" role="img" aria-label={t("shelf.qrLabel")} dangerouslySetInnerHTML={{ __html: qr }} />
+            <div className="shelf-qr" role="img" aria-label={t("shelf.qrLabel")} dangerouslySetInnerHTML={{ __html: link.qr }} />
             <div className="stack">
               <h2>{t("shelf.join")}</h2>
               <p>{t("shelf.joinHow")}</p>
-              <p>{t("shelf.byHand", { address: url.replace(/^https?:\/\//, "").replace(/\/\d+$/, "") })} <b className="shelf-code num">{shelf.code}</b></p>
+              <p>{t("shelf.byHand", { address: link.door })} <b className="shelf-code num">{shelf.code}</b></p>
               <p className="muted small">{t("shelf.privacy", { min: D.SHELF_MIN_SHOWN })}</p>
             </div>
           </section>

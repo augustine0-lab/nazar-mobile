@@ -96,7 +96,6 @@ table.data th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0
 .week .cell, .weekrow .cell, .moodstrip .cell { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .week .cell { padding: 12px 2px; }
 .week .cell.success, .weekrow .cell.success { background: linear-gradient(160deg, var(--accent-soft), color-mix(in srgb, var(--accent-2) 14%, var(--surface))); border-color: transparent; }
-.weekrow .cell.bad { border-color: transparent; }
 .week .cell.today { outline: 0; box-shadow: 0 0 0 2px var(--accent); }
 .goalcard { border-radius: 18px; background: linear-gradient(135deg, var(--star-soft), color-mix(in srgb, var(--star-soft) 55%, var(--bad-soft))); }
 .lessons button { border-radius: 999px; }

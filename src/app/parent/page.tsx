@@ -81,29 +81,43 @@ export default async function ParentToday({ searchParams }: { searchParams: Prom
       <div className="grid2">
         <section className="card">
           <span className="eyebrow">{t("parent.dayTitle")}</span>
-          <div className="row">
-            <span className="big num">{schoolTally.ratio === null ? "—" : `${D.pct(schoolTally.ratio)}%`}</span>
-            <span className="muted">{sum.plan ? t("parent.goalsDoneTh", { pct: sum.plan.thresholdPct }) : t("parent.goalsDone")}</span>
-          </div>
-          <div className="stack">
-            {schoolGoals.map((g) => {
-              const tl = sum.byGoal[g.id];
-              return (
-                <div key={g.id} className="stack" style={{ gap: 4 }}>
-                  <div className="row between small"><span>{L(g.adultText)}</span><span className="muted num">{t("parent.ofCount", { yes: tl.yes, n: tl.yes + tl.no })}</span></div>
-                  <div className="bar"><i style={{ width: `${(tl.ratio ?? 0) * 100}%` }} /></div>
-                </div>
-              );
-            })}
+          <h2>{schoolTally.yes ? t("ph.worked", { n: schoolTally.yes }) : t(schoolTally.no ? "ph.hardDay" : "ph.noMarks")}</h2>
+          {schoolTally.yes > 0 && (
+            <ul className="ph-worked">
+              {schoolGoals.filter((g) => sum.byGoal[g.id].yes > 0).map((g) => <li key={g.id}><I name="star" /> {L(g.childText)} <span className="muted num">× {sum.byGoal[g.id].yes}</span></li>)}
+            </ul>
+          )}
+          {!schoolTally.yes && schoolTally.no > 0 && <p>{t("ph.hardDayWhy")}</p>}
+          <div className="ph-ask">
+            <span className="muted small">{t("ph.askTitle")}</span>
+            <b>«{t(D.EVENING_QUESTIONS[D.questionOfDay(day)])}»</b>
           </div>
           <p className="msg" style={{ background: "var(--surface-2)" }}>
             {teacherNote ? <><b>{L(teacherNote.author)}:</b> {L(teacherNote.note.text)}</> : sum.closed ? t("parent.noteEmpty") : t("parent.dayRunning")}
           </p>
+          {schoolTally.ratio !== null && (
+            <details>
+              <summary className="muted small">{t("ph.details")}</summary>
+              <div className="stack" style={{ marginTop: 12 }}>
+                <span className="small num">{D.pct(schoolTally.ratio)}% {t("parent.goalsDoneTh", { pct: sum.plan?.thresholdPct ?? 0 })}</span>
+                {schoolGoals.map((g) => {
+                  const tl = sum.byGoal[g.id];
+                  return (
+                    <div key={g.id} className="stack" style={{ gap: 4 }}>
+                      <div className="row between small"><span>{L(g.adultText)}</span><span className="muted num">{t("parent.ofCount", { yes: tl.yes, n: tl.yes + tl.no })}</span></div>
+                      <div className="bar"><i style={{ width: `${(tl.ratio ?? 0) * 100}%` }} /></div>
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          )}
         </section>
 
         <section className="card">
           <span className="eyebrow">{t("parent.week")}</span>
           <WeekStrip days={week} today={day} />
+          <p className="muted small">{t("week.countHint")}</p>
           <p className="muted small">{t("parent.praise")}</p>
           {homeGoals.length > 0 && (
             <>

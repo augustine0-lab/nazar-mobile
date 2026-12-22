@@ -173,12 +173,14 @@ describe("the lesson crash test", () => {
 });
 
 describe("«Один экран, одно дело»", () => {
-  const all = { mood: true, schedule: true, homework: true, bag: true };
+  const all = { plan: false, mood: true, schedule: true, homework: true, bag: true };
   it("shows the first open thing for the part of the day", () => {
     expect([7, 11, 12, 17, 18, 22].map(D.dayPart)).toEqual(["morning", "morning", "afternoon", "afternoon", "evening", "evening"]);
     expect(D.DAY_PARTS.map((p) => D.nowKind(p, all))).toEqual(["mood", "homework", "bag"]);
     expect(D.nowKind("morning", { ...all, mood: false })).toBe("schedule");
     expect(D.nowKind("evening", { ...all, bag: false })).toBe("homework");
-    expect(D.nowKind("morning", { mood: false, schedule: false, homework: true, bag: true })).toBe("rest");
+    // A new plan about the child is asked about, but not before the morning mood and the evening bag.
+    expect(D.DAY_PARTS.map((p) => D.nowKind(p, { ...all, plan: true }))).toEqual(["mood", "plan", "bag"]);
+    expect(D.nowKind("morning", { plan: false, mood: false, schedule: false, homework: true, bag: true })).toBe("rest");
   });
 });

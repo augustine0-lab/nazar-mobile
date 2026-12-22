@@ -87,7 +87,9 @@ export type Permission =
   | "ANSWER_DEAL"
   | "LOG_HW_TIME"
   | "RUN_SOUND"
-  | "SEAT";
+  | "SEAT"
+  | "VOICE_PLAN"
+  | "VIEW_VOICE";
 
 const MATRIX: Record<Permission, Array<"SELF" | "TEACHER" | "PARENT" | "PSYCHOLOGIST">> = {
   VIEW: ["SELF", "TEACHER", "PARENT", "PSYCHOLOGIST"],
@@ -129,6 +131,9 @@ const MATRIX: Record<Permission, Array<"SELF" | "TEACHER" | "PARENT" | "PSYCHOLO
   LOG_HW_TIME: ["SELF", "PARENT"],
   RUN_SOUND: ["SELF"],
   SEAT: ["TEACHER"],
+  // Only the child speaks for the child; every adult of the team hears it.
+  VOICE_PLAN: ["SELF"],
+  VIEW_VOICE: ["SELF", "TEACHER", "PARENT", "PSYCHOLOGIST"],
 };
 
 // Without parental consent only the consent itself can be managed, and a parent can still download what was collected.

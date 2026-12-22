@@ -97,7 +97,7 @@ export default async function TeacherStudent({ params, searchParams }: { params:
               studentId={id}
               date={date}
               bell={school.bellSchedule}
-              goals={schoolGoals.map((g) => ({ id: g.id, text: L(g.adultText) }))}
+              goals={schoolGoals.map((g) => ({ id: g.id, text: L(g.adultText), promise: g.promise && L(g.promise) }))}
               initialMarks={sum.marks.filter((m) => m.lessonNo > 0).map((m) => ({ goalId: m.goalId, lessonNo: m.lessonNo, value: m.value, supportGiven: m.supportGiven, barrier: m.barrier }))}
               supports={sum.plan!.techniques.map((x) => L(x.title))}
               initialLesson={lesson}

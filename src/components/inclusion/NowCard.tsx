@@ -53,6 +53,14 @@ export function NowCard({ kind, data }: { kind: NowKind; data: NowData }) {
           <SpeakButton text={data.homework.step} />
         </>
       )}
+      {now === "plan" && (
+        <>
+          <span className="pic" aria-hidden="true"><Emoji e="💬" /></span>
+          <h2 className="now-title">{t("voice.now")}</h2>
+          <p className="muted">{t("voice.lead")}</p>
+          <Link className="btn primary now-go" href="/student/plan">{t("voice.nowGo")}</Link>
+        </>
+      )}
       {now === "rest" && (
         <>
           <span className="pic" aria-hidden="true"><Emoji e="🌟" /></span>

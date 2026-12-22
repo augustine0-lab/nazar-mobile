@@ -188,7 +188,7 @@ export function planForDate<T extends PlanLike>(plans: T[], date: string): T | n
 }
 
 export interface PlanDraftInput {
-  goals: { adultText: string; childText: string; place: "SCHOOL" | "HOME" }[];
+  goals: { adultText: string; childText: string; place: "SCHOOL" | "HOME"; promise?: string }[];
   thresholdPct: number;
   workMinutes: number;
   breakMinutes: number;
@@ -262,3 +262,4 @@ export * from "./scan";
 export * from "./voice";
 export * from "./wow";
 export * from "./inclusion";
+export * from "./voices";

@@ -101,7 +101,7 @@ export function seed(db: DB, todayDate = D.isoDate(new Date())) {
     version: number,
     status: s.PlanStatus,
     effectiveFrom: string | null,
-    goalDefs: { adult: string; child: string; place?: s.GoalPlace; lineage?: string }[],
+    goalDefs: { adult: string; child: string; promise?: string; place?: s.GoalPlace; lineage?: string }[],
     thresholdPct = 70,
     techniqueIdx: number[] = [0, 1, 3],
   ) => {
@@ -125,6 +125,7 @@ export function seed(db: DB, todayDate = D.isoDate(new Date())) {
         lineageId: g.lineage ?? crypto.randomUUID(),
         adultText: g.adult,
         childText: g.child,
+        promise: g.promise,
         place: g.place ?? "SCHOOL",
         position,
       }).run();
@@ -135,11 +136,20 @@ export function seed(db: DB, todayDate = D.isoDate(new Date())) {
   };
 
   const mishaPlan = plan(miras, 1, "ACTIVE", fourWeeksAgo, [
-    { adult: "@demo.goal.start.adult", child: "@demo.goal.start.child" },
-    { adult: "@demo.goal.hand.adult", child: "@demo.goal.hand.child" },
-    { adult: "@demo.goal.diary.adult", child: "@demo.goal.diary.child" },
-    { adult: "@demo.goal.bag.adult", child: "@demo.goal.bag.child", place: "HOME" },
+    { adult: "@demo.goal.start.adult", child: "@demo.goal.start.child", promise: "@demo.promise.start" },
+    { adult: "@demo.goal.hand.adult", child: "@demo.goal.hand.child", promise: "@demo.promise.hand" },
+    { adult: "@demo.goal.diary.adult", child: "@demo.goal.diary.child", promise: "@demo.promise.diary" },
+    { adult: "@demo.goal.bag.adult", child: "@demo.goal.bag.child", promise: "@demo.promise.bag", place: "HOME" },
   ]);
+  // Miras has already said what he thinks of the plan; Aliya's new plan is still waiting for her word.
+  const [gStart, gHand, gDiary, gBag] = mishaPlan.goalIds;
+  db.insert(s.planVoices).values({
+    planId: mishaPlan.id,
+    studentId: miras,
+    answers: { [gStart]: "FITS", [gHand]: "CHANGE", [gDiary]: "FITS", [gBag]: "FITS" },
+    asks: ["steps", "move"],
+    answeredAt: new Date(D.previousSchoolDay(demoDay) + "T11:00:00Z"),
+  }).run();
   const anyaV1 = plan(aliya, 1, "ACTIVE", fourWeeksAgo, [
     { adult: "@demo.goal.stay.adult", child: "@demo.goal.stay.child" },
     { adult: "@demo.goal.instr.adult", child: "@demo.goal.instr.child" },
@@ -149,7 +159,7 @@ export function seed(db: DB, todayDate = D.isoDate(new Date())) {
   plan(aliya, 2, "PENDING", null, [
     { adult: "@demo.goal.stay.adult", child: "@demo.goal.stay.child", lineage: anyaLineage },
     { adult: "@demo.goal.instr.adult", child: "@demo.goal.instr.child" },
-    { adult: "@demo.goal.pair.adult", child: "@demo.goal.pair.child" },
+    { adult: "@demo.goal.pair.adult", child: "@demo.goal.pair.child", promise: "@demo.promise.pair" },
   ], 70, [0, 2, 5, 6]);
 
   // History: chances of a YES grow week by week, so the charts show progress.
@@ -334,6 +344,17 @@ function seedConcepts({ db, demoDay, fourWeeksAgo, ids }: {
     steps: board.map(([icon, minutes], i) => ({ icon, text: `@demo.board.s${i + 1}`, minutes })),
     updatedById: aigul,
     updatedAt: new Date(),
+  }).run();
+
+  // A finished class portrait, fictional: 24 pupils who like different things.
+  const sides = (seedNo: number) => D.PORTRAIT_QUESTIONS.map((_, q) => ((seedNo * (2 * q + 3) + (seedNo >> 1) * (q + 1) + q) % 7 < 3 ? "a" : "b")).join("");
+  db.insert(s.classPortraits).values({
+    classId: class3b,
+    code: "300003",
+    createdById: aigul,
+    createdAt: new Date(D.previousSchoolDay(demoDay) + "T08:00:00Z"),
+    expiresAt: new Date(D.previousSchoolDay(demoDay) + "T11:00:00Z"),
+    summary: D.portraitSummary(Array.from({ length: 24 }, (_, i) => sides(i))),
   }).run();
 
   const water: D.Scene[] = ["sea", "sky", "mountains", "river", "steppe"];

@@ -119,12 +119,12 @@ test("Kazakh errors and messages", async ({ page }) => {
 
 const SCREENS: Record<string, { login: string; password?: string; paths: string[]; follow?: string }> = {
   teacher: { login: "aigul", paths: ["/teacher", "/teacher/week", "/chat", "/notifications", "/techniques", "/help", "/account"], follow: "/teacher" },
-  "teacher's class": { login: "aigul", paths: ["/teacher/class", "/teacher/shelf", "/teacher/shelf/cards", "/teacher/crash-test"] },
+  "teacher's class": { login: "aigul", paths: ["/teacher/class", "/teacher/shelf", "/teacher/shelf/cards", "/teacher/crash-test", "/teacher/portrait"] },
   parent: {
     login: "gulnar",
     paths: ["/parent", "/parent/week", "/parent/schedule", "/parent/rewards", "/parent/homework", "/parent/plan", "/parent/health", "/chat", "/notifications", "/help", "/account"],
   },
-  student: { login: "miras", password: "123456", paths: ["/student", "/student?more=1", "/student?now=morning", "/student?now=evening", "/student/stories", "/student/stories/lib-angry", "/student/rewards"], follow: "/student?more=1" },
+  student: { login: "miras", password: "123456", paths: ["/student", "/student?more=1", "/student?now=morning", "/student?now=evening", "/student/plan", "/student/stories", "/student/stories/lib-angry", "/student/rewards"], follow: "/student?more=1" },
   psychologist: { login: "saule", paths: ["/psych", "/chat", "/notifications", "/techniques", "/help"], follow: "/psych" },
   admin: { login: "admin", paths: ["/admin"] },
 };

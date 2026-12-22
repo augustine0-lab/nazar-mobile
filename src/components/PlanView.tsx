@@ -10,6 +10,7 @@ export async function PlanView({ plan }: { plan: PlanWithGoals }) {
           <li key={g.id}>
             <b>{L(g.adultText)}</b> <span className="pill">{t(`plan.place.${g.place}`)}</span>
             <div className="muted small">{t("plan.childSees", { text: L(g.childText) })}</div>
+            {g.promise && <div className="small promise">{t("plan.promise", { text: L(g.promise) })}</div>}
           </li>
         ))}
       </ol>

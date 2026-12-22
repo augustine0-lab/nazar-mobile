@@ -19,8 +19,8 @@ export function MarkGrid(props: {
   studentId: string;
   date: string;
   bell: string[];
-  goals: { id: string; text: string }[];
-  /** Supports from the child's plan, named in the question after a «нет». */
+  goals: { id: string; text: string; promise: string | null }[];
+  /** Supports from the child's plan, named after a «нет» when the goal has no promise of its own. */
   supports: string[];
   initialMarks: Mark[];
   initialLesson: number;
@@ -112,7 +112,7 @@ export function MarkGrid(props: {
                 </button>
               ))}
             </span>
-            {valueOf(g.id, lesson) === "NO" && <WhyNot goal={g.text} supports={props.supports} mark={markOf(g.id, lesson)!} onChange={(why) => explain(g.id, why)} />}
+            {valueOf(g.id, lesson) === "NO" && <WhyNot goal={g.text} supports={g.promise ? [t("plan.promise", { text: g.promise })] : props.supports} mark={markOf(g.id, lesson)!} onChange={(why) => explain(g.id, why)} />}
           </div>
         ))}
       </div>

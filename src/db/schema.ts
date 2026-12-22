@@ -119,6 +119,8 @@ export const goals = sqliteTable("goals", {
   lineageId: text("lineage_id").notNull(),
   adultText: text("adult_text").notNull(),
   childText: text("child_text").notNull(),
+  // What the adults do so that the goal is possible. The goal has two sides, and this is the adults' one.
+  promise: text("promise"),
   place: text("place", { enum: GOAL_PLACE }).notNull().default("SCHOOL"),
   position: integer("position").notNull(),
 });
@@ -651,6 +653,55 @@ export const seatings = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("seatings_student_date_idx").on(t.studentId, t.fromDate)],
+);
+
+/* ---------- the child's own word about the plan ---------- */
+
+export const VOICE_ANSWERS = ["FITS", "CHANGE", "UNCLEAR"] as const;
+export type VoiceAnswer = (typeof VOICE_ANSWERS)[number];
+
+/** What the child said about one version of the plan: an answer for every goal and what the adults should do. */
+export const planVoices = sqliteTable("plan_voices", {
+  planId: text("plan_id").primaryKey().references(() => supportPlans.id, { onDelete: "cascade" }),
+  studentId: text("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+  answers: text("answers", { mode: "json" }).$type<Record<string, VoiceAnswer>>().notNull(),
+  asks: text("asks", { mode: "json" }).$type<string[]>().notNull(),
+  answeredAt: integer("answered_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/* ---------- class portrait: «среднего ученика нет» ---------- */
+
+/** Counts only. Written when the teacher shows the portrait; at the same moment the single answers are deleted. */
+export interface PortraitSummary {
+  people: number;
+  /** For each question, how many chose the first side. */
+  first: Record<string, number>;
+  /** How many different sets of answers there are. */
+  sets: number;
+  /** How many people match the set made of the most frequent answers. */
+  average: number;
+}
+
+export const classPortraits = sqliteTable("class_portraits", {
+  id: id(),
+  classId: text("class_id").notNull().unique().references(() => classGroups.id, { onDelete: "cascade" }),
+  code: text("code").notNull().unique(),
+  createdById: text("created_by_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+  // Until this moment people can answer. A finished portrait stays: it holds no answers, only counts.
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  summary: text("summary", { mode: "json" }).$type<PortraitSummary>(),
+});
+
+export const portraitAnswers = sqliteTable(
+  "portrait_answers",
+  {
+    portraitId: text("portrait_id").notNull().references(() => classPortraits.id, { onDelete: "cascade" }),
+    device: text("device").notNull(),
+    // One letter a question, in the order of PORTRAIT_QUESTIONS: "abbaab".
+    answers: text("answers").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.portraitId, t.device] })],
 );
 
 /* ---------- AI help through Gemini: only adults call it, only for children whose parent allowed it ---------- */
