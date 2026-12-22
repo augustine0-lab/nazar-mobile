@@ -19,16 +19,34 @@ test("techniques open on what the marks name, and a support is switched on for t
   const first = page.locator(".gd-tech").first();
   await expect(first).toHaveAttribute("open", "");
   await expect(first).toContainText("проверяем: Алия");
-  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.ok());
-  await first.getByRole("button", { name: /Сделать для всего класса/ }).click();
-  await saved;
-  await expect(first.getByRole("button", { name: /Есть у всего класса/ })).toBeEnabled();
+  const support = first.locator(".gd-act button");
+  const press = async (on: boolean) => {
+    const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.ok());
+    await support.click();
+    await saved;
+    await expect(support).toHaveText(on ? /Есть у всего класса/ : /Сделать для всего класса/);
+    await expect(support).toBeEnabled();
+  };
+  // The files share one school: another test may have switched it on already.
+  if ((await support.getAttribute("aria-pressed")) === "true") await press(false);
+  await press(true);
   await page.goto("/teacher/class");
   await expect(page.getByRole("button", { name: /Движение для всех/ })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the psychologist goes from a technique to a trial with it already chosen", async ({ page }) => {
   await login(page, "saule");
+  // One trial at a time: finish the one another test may have started with Miras.
+  await page.getByRole("link", { name: /Мирас/ }).first().click();
+  const card = page.locator("#trial");
+  await expect(card).toBeVisible();
+  if (await card.getByText("Завершить или продлить").count()) {
+    await card.getByText("Завершить или продлить").click();
+    await card.getByLabel("Не подошло: отказываемся").check();
+    await card.getByRole("button", { name: "Завершить проверку" }).click();
+    await expect(card.getByRole("button", { name: "Начать проверку" })).toBeVisible();
+  }
+
   await page.goto("/techniques?s=noise");
   const seat = page.locator(".gd-tech").first();
   await expect(seat).toContainText("Сейчас проверка уже идёт: Алия");
