@@ -22,6 +22,9 @@ const goto = async (page: Page, title: RegExp) => {
 };
 const screen = (page: Page, i: number) => page.frameLocator(`.stage-step[data-active] .stage-screen >> nth=${i} >> iframe`);
 
+/** How many goals worked today, as the mother's phone on the second screen says. */
+const worked = async (page: Page) => Number((await screen(page, 1).locator(".card h2").first().innerText()).match(/\d+/)?.[0] ?? 0);
+
 test("the whole day plays from the first step to the last, and each step finds its place", async ({ browser }) => {
   test.setTimeout(180_000);
   const page = await stage(browser, { locale: "kk-KZ" });
@@ -31,11 +34,14 @@ test("the whole day plays from the first step to the last, and each step finds i
   let taps = 0;
   while (await forward.isEnabled()) {
     const label = await forward.locator("b").innerText();
+    // The demo marks depend on the date, so the mother's number is compared with what it was, not with a fixed one.
+    const marking = /Мұғалім екі «иә» қояды/.test(label);
+    const before = marking ? await worked(page) : 0;
     await next(page);
     taps++;
     if (await forward.isEnabled()) await settled(page);
     if (await page.locator(".stage-note").count()) problems.push(label);
-    if (/Мұғалім екі «иә» қояды/.test(label)) await expect(screen(page, 1).getByText("Бүгін қолынан келгені: 4")).toBeVisible();
+    if (marking) await expect.poll(() => worked(page)).toBe(before + 2);
     if (/Мирас заттарын салады/.test(label)) await expect(page.locator(".stage-push")).toContainText("Ертеңгі сөмке жиналды");
     if (/Ересектерге айту/.test(label)) await expect(screen(page, 1).getByText("Алия айтады")).toBeVisible();
   }
