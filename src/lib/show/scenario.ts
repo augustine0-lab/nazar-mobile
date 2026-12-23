@@ -140,6 +140,9 @@ export const STEPS: Step[] = [
         id: "yes",
         label: ["Учитель ставит два «да»", "Мұғалім екі «иә» қояды"],
         acts: [
+          // The page opens the lesson of this hour, and in the morning its marks are already there: take an empty one.
+          { do: "click", at: ".lessons button:not(.done)", once: true },
+          { do: "wait", ms: 300 },
           { do: "click", at: ".goal-row:nth-child(1) .seg .yes", once: true },
           { do: "wait", ms: 900 },
           { do: "click", at: ".goal-row:nth-child(2) .seg .yes", once: true },
