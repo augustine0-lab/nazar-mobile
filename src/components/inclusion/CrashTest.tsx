@@ -59,7 +59,7 @@ export function CrashTest({ classId, initial, portrait }: { classId: string; ini
                       {inClass(f) && <span className="small crash-class">{inClass(f)}</span>}
                       <span className="small">{t(`crash.${f.rule}.fix`)}</span>
                     </span>
-                    {canFix ? <button type="button" className="btn" onClick={() => setStages(next)}>{t("crash.fix")}</button> : <span className="muted small">{t("crash.noRoom", { max: MAX_BOARD_STEPS })}</span>}
+                    {canFix ? <button type="button" className="btn" data-show="crash-fix" onClick={() => setStages(next)}>{t("crash.fix")}</button> : <span className="muted small">{t("crash.noRoom", { max: MAX_BOARD_STEPS })}</span>}
                   </li>
                 );
               })}
@@ -102,7 +102,7 @@ export function CrashTest({ classId, initial, portrait }: { classId: string; ini
           ))}
         </div>
         <div className="row">
-          <button type="button" className="btn primary" onClick={run}><I name="crash" /> {t(ran ? "crash.again" : "crash.run")}</button>
+          <button type="button" className="btn primary" data-show="crash-run" onClick={run}><I name="crash" /> {t(ran ? "crash.again" : "crash.run")}</button>
           <button type="button" className="btn" disabled={stages.length >= MAX_BOARD_STEPS} onClick={() => setStages((all) => [...all, { ...EMPTY }])}>+ {t("crash.add")}</button>
           <ActionForm action={saveBoardAction}>
             <input type="hidden" name="classId" value={classId} />

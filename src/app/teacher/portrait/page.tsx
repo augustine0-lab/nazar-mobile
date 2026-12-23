@@ -46,7 +46,7 @@ export default async function TeacherPortrait({ searchParams }: { searchParams: 
           <div className="row">
             <ActionForm action={finishPortraitAction}>
               <input type="hidden" name="classId" value={cls.id} />
-              <button className="btn primary" type="submit">{t("por.show")}</button>
+              <button className="btn primary" type="submit" data-show="por-show">{t("por.show")}</button>
             </ActionForm>
             <ActionForm action={deletePortraitAction}>
               <input type="hidden" name="classId" value={cls.id} />
@@ -68,7 +68,7 @@ export default async function TeacherPortrait({ searchParams }: { searchParams: 
             <div className="row">
               <ActionForm action={openPortraitAction}>
                 <input type="hidden" name="classId" value={cls.id} />
-                <button className={`btn ${p ? "" : "primary"}`} type="submit">{t(p ? "por.again" : "por.start")}</button>
+                <button className={`btn ${p ? "" : "primary"}`} type="submit" data-show="por-again">{t(p ? "por.again" : "por.start")}</button>
               </ActionForm>
               {p && (
                 <ActionForm action={deletePortraitAction}>

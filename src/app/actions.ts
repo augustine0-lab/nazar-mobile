@@ -8,7 +8,7 @@ import { getDb } from "@/db";
 import { BARRIERS } from "@/db/schema";
 import { AccessDenied, type Actor } from "@/lib/access";
 import { authenticate } from "@/lib/authenticate";
-import { endSession, requireUser, startSession, HOME_BY_ROLE } from "@/lib/session";
+import { endSession, frameView, requireUser, startSession, HOME_BY_ROLE } from "@/lib/session";
 import * as S from "@/lib/services";
 import * as F from "@/lib/feature-services";
 import * as M from "@/lib/more-services";
@@ -22,10 +22,13 @@ import * as I from "@/lib/inclusion-services";
 import { roomHub } from "@/lib/room/hub";
 import { flushOutbox } from "@/lib/mailer";
 import { demoEnabled } from "@/lib/demo-mode";
+import { showHub } from "@/lib/show/hub";
+import { newShow } from "@/lib/show/state";
+import { isRoute } from "@/lib/show/scenario";
 import { resetDemo } from "@/db/seed";
 import { LANG_COOKIE, LOCALE, isLang, msgText, type MsgKey, type Params } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
-import { APP_TZ, formatDate, freeRoomAllowed, PASSPORT_FIELDS, SCALE_ITEM_COUNT, SHELF_HOURS } from "@/lib/domain";
+import { APP_TZ, formatDate, freeRoomAllowed, PASSPORT_FIELDS, SCALE_ITEM_COUNT, SHELF_HOURS, SHELF_PEOPLE } from "@/lib/domain";
 
 export type ActionState = { ok?: string; error?: string } | null;
 
@@ -53,6 +56,8 @@ async function run(fn: (a: Actor) => Promise<unknown>, ok: MsgKey | null, params
   }
   // Letters queued by notifications go out right away when SMTP is configured; failures stay in the outbox.
   void flushOutbox(getDb()).catch(() => undefined);
+  // The other screens of a running show see the change at once.
+  if (demoEnabled()) showHub().changed(await frameView());
   const text = ok ? t(ok, params) : "";
   if (flash && text) await setFlash(text);
   revalidatePath("/", "layout");
@@ -373,11 +378,28 @@ export async function demoLoginAction(fd: FormData) {
 
 export async function resetDemoAction() {
   if (!demoEnabled()) redirect("/login");
+  // Someone in the room must not be able to empty the school in the middle of a show.
+  if (showHub().live()) redirect("/demo");
   resetDemo(getDb());
   (await cookies()).delete("nazar_sid");
   await setFlash((await getT()).t("flash.demoReset"));
   revalidatePath("/", "layout");
   redirect("/demo");
+}
+
+export async function startShowAction(fd: FormData) {
+  if (!demoEnabled()) redirect("/login");
+  const hub = showHub();
+  if (hub.live()) redirect("/demo");
+  const route = str(fd, "route");
+  const people = Math.min(SHELF_PEOPLE.max, Math.max(SHELF_PEOPLE.min, int(fd, "people") || SHELF_PEOPLE.default));
+  if (fd.get("fresh")) {
+    resetDemo(getDb());
+    (await cookies()).delete("nazar_sid");
+  }
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => (n % 36).toString(36)).join("");
+  hub.create(code, newShow(isRoute(route) ? route : "full", people));
+  redirect(`/demo/stage?show=${code}`);
 }
 
 /* ---------- social stories ---------- */

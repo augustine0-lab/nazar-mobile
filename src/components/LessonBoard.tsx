@@ -48,11 +48,11 @@ export function LessonBoard({ steps, classId }: { steps: BoardStep[]; classId: s
         <button className="btn" type="button" onClick={() => go(i - 1)} disabled={i === 0}>← {t("board.back")}</button>
         <button className="btn" type="button" onClick={() => go(i + 1)} disabled={i === steps.length - 1}>{t("board.next")} →</button>
         <button className="btn" type="button" onClick={fullscreen}><I name="fullscreen" /> {t("board.fullscreen")}</button>
-        <button className="btn" type="button" aria-pressed={captions} onClick={() => setCaptions((x) => !x)}><I name="pin" /> {t("cap.toggle")}</button>
+        <button className="btn" type="button" aria-pressed={captions} data-show="captions" onClick={() => setCaptions((x) => !x)}><I name="pin" /> {t("cap.toggle")}</button>
         {captions && (
-          <button className="btn" type="button" aria-pressed={listening} onClick={() => setListening((x) => !x)}><I name="mic" /> {t(listening ? "cap.micOff" : "cap.micOn")}</button>
+          <button className="btn" type="button" aria-pressed={listening} data-show="mic" onClick={() => setListening((x) => !x)}><I name="mic" /> {t(listening ? "cap.micOff" : "cap.micOn")}</button>
         )}
-        <button className="btn" type="button" aria-pressed={tree} onClick={() => setTree((x) => !x)}><I name="leaf" /> {t("qt.toggle")}</button>
+        <button className="btn" type="button" aria-pressed={tree} data-show="tree" onClick={() => setTree((x) => !x)}><I name="leaf" /> {t("qt.toggle")}</button>
       </div>
       {captions && <p className="muted small no-print">{t("cap.lead")}</p>}
       <div className="board" ref={ref}>

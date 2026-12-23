@@ -8,6 +8,7 @@ import "@fontsource/unbounded/500.css";
 import "@fontsource/unbounded/700.css";
 import "./globals.css";
 import "./design.css";
+import "./show.css";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dictionary } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -15,6 +16,10 @@ import { getPrefs } from "@/lib/prefs-server";
 import { prefsAttributes } from "@/lib/prefs";
 import { Pwa } from "@/components/pwa/Pwa";
 import { CapacitorBridge } from "@/components/mobile/CapacitorBridge";
+import { FrameAgent } from "@/components/show/FrameAgent";
+import { demoEnabled } from "@/lib/demo-mode";
+import { frameView } from "@/lib/session";
+import { frameScript, reopenScript } from "@/lib/show/view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -41,13 +46,17 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const prefs = await getPrefs();
+  // Set only for a screen of the show's stage: then every request of this page is made by that person.
+  const view = await frameView();
   return (
-    <html lang={lang} {...prefsAttributes(prefs)}>
+    <html lang={lang} {...prefsAttributes(prefs)} data-frame={view ? "" : undefined}>
       <body>
+        {(view || demoEnabled()) && <script dangerouslySetInnerHTML={{ __html: view ? frameScript(view) : reopenScript }} />}
         <I18nProvider lang={lang} messages={dictionary(lang)}>
           {children}
           <Pwa />
           <CapacitorBridge />
+          {view && <FrameAgent />}
         </I18nProvider>
       </body>
     </html>
