@@ -71,6 +71,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // The screens of the show's stage: the server has to see that the page opens in a frame (src/middleware.ts).
+  if (request.destination === "iframe") return;
+
   if (request.mode === "navigate") {
     // Pages always come from the server. Without a connection, the offline screen.
     event.respondWith(

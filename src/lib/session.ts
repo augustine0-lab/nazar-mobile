@@ -1,11 +1,13 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
-import { sessions, type Role } from "@/db/schema";
+import { sessions, users, type Role } from "@/db/schema";
 import { createSession, userForSession } from "./authenticate";
+import { demoEnabled } from "./demo-mode";
+import { GUEST, isView, VIEW_HEADER } from "./show/view";
 
 const COOKIE = "nazar_sid";
 
@@ -27,7 +29,16 @@ export async function endSession() {
   jar.delete(COOKIE);
 }
 
+/** The demo person of this screen of the stage, "-" for a phone without a login, or null outside the show. */
+export const frameView = cache(async (): Promise<string | null> => {
+  if (!demoEnabled()) return null;
+  const view = (await headers()).get(VIEW_HEADER);
+  return isView(view) ? view : null;
+});
+
 export const currentUser = cache(async () => {
+  const view = await frameView();
+  if (view) return view === GUEST ? null : ((await getDb().query.users.findFirst({ where: eq(users.login, view) })) ?? null);
   const sid = (await cookies()).get(COOKIE)?.value;
   if (!sid) return null;
   return userForSession(getDb(), sid);

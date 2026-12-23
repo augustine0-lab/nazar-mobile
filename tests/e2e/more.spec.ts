@@ -153,6 +153,8 @@ test("the help page has sources", async ({ page }) => {
 test("the demo reset brings back the starting data", async ({ page }) => {
   await page.goto("/demo");
   await page.getByRole("button", { name: /Вернуть демо-данные к началу/ }).click();
+  // The first click only asks: the button empties the whole school.
+  await page.getByRole("button", { name: /Нажмите ещё раз/ }).click();
   await expect(page.getByText("Демо-данные вернулись к началу")).toBeVisible();
   await page.getByRole("button", { name: /miras/ }).click();
   await page.waitForURL(/\/student/);

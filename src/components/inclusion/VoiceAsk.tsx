@@ -42,7 +42,7 @@ export function VoiceAsk({ studentId, planId, goals, initial }: { studentId: str
         <SpeakButton text={goal.promise ? `${goal.text}. ${t("voice.promise", { text: goal.promise })}` : goal.text} />
         <div className="voice-pick">
           {VOICE_LIST.map((a) => (
-            <button key={a} type="button" aria-pressed={answers[goal.id] === a} onClick={() => { setAnswers({ ...answers, [goal.id]: a }); setStep(step + 1); }}>
+            <button key={a} type="button" data-show={`voice-${a}`} aria-pressed={answers[goal.id] === a} onClick={() => { setAnswers({ ...answers, [goal.id]: a }); setStep(step + 1); }}>
               <span className="pic" aria-hidden="true"><Emoji e={VOICE_ICON[a]} /></span>
               <b>{t(`voice.${a}`)}</b>
             </button>
@@ -60,7 +60,7 @@ export function VoiceAsk({ studentId, planId, goals, initial }: { studentId: str
         {VOICE_ASKS.map((a) => {
           const on = asks.includes(a.key);
           return (
-            <button key={a.key} type="button" aria-pressed={on} disabled={!on && asks.length >= MAX_ASKS} onClick={() => setAsks(on ? asks.filter((k) => k !== a.key) : [...asks, a.key])}>
+            <button key={a.key} type="button" data-show={`ask-${a.key}`} aria-pressed={on} disabled={!on && asks.length >= MAX_ASKS} onClick={() => setAsks(on ? asks.filter((k) => k !== a.key) : [...asks, a.key])}>
               <span className="pic" aria-hidden="true"><Emoji e={a.icon} /></span>
               <b>{t(`voice.ask.${a.key}`)}</b>
             </button>
@@ -70,6 +70,7 @@ export function VoiceAsk({ studentId, planId, goals, initial }: { studentId: str
       <button
         type="button"
         className="btn primary now-go"
+        data-show="voice-send"
         disabled={pending}
         onClick={() => {
           setError(null);
