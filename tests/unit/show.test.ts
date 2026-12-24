@@ -23,6 +23,8 @@ describe("the script of the show", () => {
     st.title,
     st.say,
     ...(st.tip ? [st.tip] : []),
+    ...(st.brief?.say ? [st.brief.say] : []),
+    ...(st.brief?.tip ? [st.brief.tip] : []),
     ...st.screens.map((x) => x.who),
     ...[...st.beats, ...st.extras].flatMap((b) => [b.label, ...b.acts.flatMap((a) => (a.do === "type" ? [a.text] : []))]),
   ]);
@@ -108,6 +110,17 @@ describe("the state of the show", () => {
 
   it("the plan of the whole day fits in 15 minutes", () => {
     expect(plannedBefore("full", STEPS.length)).toBeLessThanOrEqual(15 * 60);
+  });
+
+  it("the short route leaves most of a ten-minute defence to the slides, and its words mark every press", () => {
+    const steps = routeSteps("short");
+    expect(plannedBefore("short", steps.length)).toBeLessThanOrEqual(4 * 60);
+    for (const st of steps.filter((x) => x.brief)) {
+      expect(st.say, st.id).toBe(st.brief!.say);
+      expect(st.say[0].split("[Дальше]").length - 1, st.id).toBe(st.beats.length);
+      expect(st.say[1].split("[Әрі қарай]").length - 1, st.id).toBe(st.beats.length);
+    }
+    expect(routeSteps("full").every((st) => st === STEPS.find((x) => x.id === st.id))).toBe(true);
   });
 });
 
