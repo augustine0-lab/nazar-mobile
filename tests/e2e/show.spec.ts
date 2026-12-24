@@ -63,7 +63,7 @@ test("the phone leads the stage, shows the speech, and nobody can empty the scho
   await phone.getByRole("button", { name: /^Дальше/ }).click();
   await expect(page.locator(".stage-title")).toHaveText("Психолог начинает со слов самого ребёнка");
   await expect(phone.getByRole("heading", { level: 1 })).toHaveText("Психолог начинает со слов самого ребёнка");
-  await expect(phone.locator(".remote-words")).toContainText("Nazar проверяет один приём за раз");
+  await expect(phone.locator(".remote-words")).toContainText("Он берёт один приём за раз");
   // And back: the clicker at the laptop moves the text on the phone.
   await next(page);
   await expect(phone.locator(".remote-beats li[data-done]")).toHaveCount(1);

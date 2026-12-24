@@ -96,7 +96,7 @@ html[data-frame] { scrollbar-width: none; } html[data-frame]::-webkit-scrollbar 
 .remote-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); } .remote-dot[data-on] { background: var(--accent-2); }
 .remote-time { margin-left: auto; font-size: 1.35rem; font-weight: 700; } .remote-time[data-late] { color: var(--bad); }
 .remote-say h1 { margin: 6px 0 12px; font-size: 1.3rem; line-height: 1.25; }
-.remote-words { margin: 0; font-size: 1.22rem; line-height: 1.55; }
+.remote-words { margin: 0; font-size: 1.22rem; line-height: 1.55; white-space: pre-line; }
 .remote-tip { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--star-soft); font-size: 0.98rem; }
 .remote-beats { display: grid; gap: 8px; margin: 0; padding-left: 1.5em; color: var(--muted); }
 .remote-beats li[aria-current] { color: var(--fg); font-weight: 600; } .remote-beats li[data-done] { text-decoration: line-through; opacity: 0.7; }
