@@ -21,7 +21,7 @@ test("the dice picks a first step and promises only two minutes", async ({ brows
   await kid.goto("/student?more=1");
   await kid.getByRole("button", { name: "Не знаю, с чего начать" }).click();
   await expect(kid.getByText("Кубик выбрал")).toBeVisible();
-  await kid.getByRole("link", { name: "Начать" }).click();
+  await kid.locator(".dice-result").getByRole("link", { name: "Начать" }).click();
   await expect(kid).toHaveURL(/start=1/);
   await expect(kid.getByText("Только 2 минуты")).toBeVisible();
 });
